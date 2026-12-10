@@ -123,6 +123,9 @@ class AppStrings {
   String get isha => _t('العشاء', 'Isha');
   String get qibla => _t('القبلة', 'Qibla');
   String get qiblaHint => _t('درجة من الشمال', 'degrees from north');
+  String get prayerTimesEstimated => _t(
+      'الشمس مش بتطلع أو مش بتغيب في المكان ده النهارده، فالمواقيت محسوبة على أقرب خط عرض فيه شروق وغروب — دي مواقيت تقديرية.',
+      'The sun does not rise or set here today, so these times are calculated at the nearest latitude that has a sunrise and sunset — treat them as estimates.');
   String get decreaseValue => _t('قلّل', 'Decrease');
   String get increaseValue => _t('زوّد', 'Increase');
   String get previousMonth => _t('الشهر اللي فات', 'Previous month');

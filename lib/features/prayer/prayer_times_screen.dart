@@ -67,6 +67,15 @@ class PrayerTimesScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (plan.today.estimated) ...<Widget>[
+              const SizedBox(height: 12),
+              WateeraCard(
+                child: Text(
+                  s.prayerTimesEstimated,
+                  style: Brand.body(size: 12.5, color: Brand.textMuted, height: 1.7),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             WateeraCard(
               child: Column(

@@ -9,10 +9,17 @@ import '../data/models.dart';
 
 /// مواقيت يوم واحد، كُل لحظة فيها وقت مطلق (UTC) بيتعرض بتوقيت المدينة.
 class PrayerDay {
-  PrayerDay({required this.cityDate, required Map<PrayerKey, DateTime> times})
-      : _times = Map<PrayerKey, DateTime>.unmodifiable(times);
+  PrayerDay({
+    required this.cityDate,
+    required Map<PrayerKey, DateTime> times,
+    this.estimated = false,
+  }) : _times = Map<PrayerKey, DateTime>.unmodifiable(times);
 
   final DateTime cityDate;
+
+  /// true لو المواقيت محسوبة على أقرب خط عرض فيه شروق وغروب، لأن المكان
+  /// الأصلي في ليل أو نهار قطبي (الشمس مش بتغيب أو مش بتطلع).
+  final bool estimated;
   final Map<PrayerKey, DateTime> _times;
 
   DateTime time(PrayerKey key) => _times[key]!;
@@ -213,11 +220,52 @@ class PrayerEngine {
     return params;
   }
 
+  /// أقصى خط عرض بنقدر نحسب عليه شروق وغروب. بعد كده الشمس ممكن متطلعش
+  /// أو متغيبش خالص، ومكتبة الحساب بترمي في الحالة دي.
+  static const double _maxComputableLatitude = 65.0;
+
   /// مواقيت يوم بتوقيت المدينة. الأوقات الراجعة لحظات مطلقة (UTC).
+  ///
+  /// عمرها ما بترمي: لو المكان على خط عرض عالي والشمس مش بتطلع/بتغيب، بنجرب
+  /// قواعد خط العرض العالي (والافتراضي منتصف الليل)، ولو برضه مفيش شروق ولا
+  /// غروب بنحسب على أقرب خط عرض ممكن ونعلّم اليوم إنه تقديري.
   static PrayerDay dayFor({
     required City city,
     required DateTime cityDate,
     required AppSettings settings,
+  }) {
+    final List<HighLatitudeChoice> rules = <HighLatitudeChoice>[
+      settings.highLatitude,
+      HighLatitudeChoice.middleOfNight,
+      HighLatitudeChoice.seventhOfNight,
+      HighLatitudeChoice.twilightAngle,
+    ];
+    for (final HighLatitudeChoice rule in rules) {
+      try {
+        return _compute(city, cityDate, settings.copyWith(highLatitude: rule));
+      } on Object {
+        // بنجرب القاعدة اللي بعدها.
+      }
+    }
+    final City nearest = City(
+      id: city.id,
+      nameAr: city.nameAr,
+      nameEn: city.nameEn,
+      countryAr: city.countryAr,
+      countryEn: city.countryEn,
+      latitude: city.latitude.clamp(-_maxComputableLatitude, _maxComputableLatitude),
+      longitude: city.longitude,
+      timezone: city.timezone,
+      defaultMethod: city.defaultMethod,
+    );
+    return _compute(nearest, cityDate, settings, estimated: true);
+  }
+
+  static PrayerDay _compute(
+    City city,
+    DateTime cityDate,
+    AppSettings settings, {
+    bool estimated = false,
   }) {
     ensureTimezones();
     final adhan.Coordinates coordinates =
@@ -229,6 +277,7 @@ class PrayerEngine {
     );
     return PrayerDay(
       cityDate: DateTime(cityDate.year, cityDate.month, cityDate.day),
+      estimated: estimated,
       times: <PrayerKey, DateTime>{
         PrayerKey.fajr: times.fajr,
         PrayerKey.sunrise: times.sunrise,
