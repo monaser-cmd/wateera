@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wateera/app.dart';
+import 'package:wateera/core/app_info.dart';
 import 'package:wateera/core/clock.dart';
 import 'package:wateera/data/models.dart';
 import 'package:wateera/data/store.dart';
@@ -159,5 +161,75 @@ void main() {
     await app.patchSettings((AppSettings s) => s.copyWith(onboardingDone: true));
     await tester.pumpAndSettle();
     expect(find.text('ابدأ جلسة'), findsOneWidget);
+  });
+
+  testWidgets('شاشة المواقيت فيها سهم رجوع بيرجع لليوم', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('الفجر').first);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('تركيز اليوم'), findsOneWidget);
+  });
+
+  testWidgets('الإصدار في الإعدادات جاي من الحزمة مش رقم مكتوب بالإيد', (WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(kAppVersionFallback), 200);
+    expect(find.text(kAppVersionFallback), findsOneWidget);
+    expect(find.text('1.0.0'), findsNothing);
+  });
+
+  testWidgets('الجلسة بتعرض طولها بدل كوبي الدفع القديم', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('ابدأ جلسة تركيز'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('45'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('45 دقيقة تركيز'), findsOneWidget);
+    expect(find.text('جلسة واحدة تكفي'), findsNothing);
+  });
+
+  testWidgets('الجلسة اللي بتتقفل بدري بتقول إن الوقت اتحفظ', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('ابدأ جلسة تركيز'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('45'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اقفل الجلسة'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('اتقفلت بدري'), findsOneWidget);
+    expect(find.textContaining('مش مشكلة'), findsNothing);
+  });
+
+  testWidgets('بدء الجلسة وتأكيد المهمة بيعملوا هابتيك', (WidgetTester tester) async {
+    final List<String> haptics = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments.toString());
+        }
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+
+    await pumpApp(tester);
+
+    await tester.tap(find.text('ابدأ جلسة تركيز'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('45'));
+    await tester.pumpAndSettle();
+    expect(haptics, isNotEmpty);
   });
 }

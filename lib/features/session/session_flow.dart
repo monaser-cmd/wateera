@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/brand.dart';
@@ -18,6 +19,7 @@ Future<void> openSessionFlow(BuildContext context, {int? minutes}) async {
     child: const _DurationSheet(),
   );
   if (chosen == null || !context.mounted) return;
+  HapticFeedback.lightImpact().catchError((Object _) {});
   app.session.start(chosen);
   if (app.settings.quietModeEnabled) {
     await app.startQuiet(app.blockedPackages);
@@ -74,7 +76,7 @@ class _DurationSheet extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
           child: Text(
-            s.oneSessionIsEnough,
+            s.sessionStopsAtAdhan,
             style: Brand.body(size: 12.5, color: Brand.textMuted),
           ),
         ),

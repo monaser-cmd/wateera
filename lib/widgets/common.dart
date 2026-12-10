@@ -123,6 +123,7 @@ class SettingsRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
     this.leading,
     this.trailing,
     this.onTap,
@@ -130,6 +131,7 @@ class SettingsRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  final Widget? subtitleWidget;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -158,6 +160,10 @@ class SettingsRow extends StatelessWidget {
                   if (subtitle != null) ...<Widget>[
                     const SizedBox(height: 3),
                     Text(subtitle!, style: Brand.body(size: 12.5, color: Brand.textMuted)),
+                  ],
+                  if (subtitleWidget != null) ...<Widget>[
+                    const SizedBox(height: 3),
+                    subtitleWidget!,
                   ],
                 ],
               ),

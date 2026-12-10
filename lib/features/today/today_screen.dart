@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/brand.dart';
@@ -498,7 +499,10 @@ class SegmentCard extends StatelessWidget {
           for (final DayTask task in tasks)
             _TaskRow(
               task: task,
-              onToggle: () => context.read<AppState>().toggleTask(task.id),
+              onToggle: () {
+                HapticFeedback.selectionClick().catchError((Object _) {});
+                context.read<AppState>().toggleTask(task.id);
+              },
               onDelete: () => context.read<AppState>().deleteTask(task.id),
             ),
           Align(

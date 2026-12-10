@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_info.dart';
 import '../../core/brand.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -462,7 +464,7 @@ class SettingsScreen extends StatelessWidget {
                 SettingsRow(
                   leading: const Icon(Icons.numbers),
                   title: s.version,
-                  subtitle: '1.0.0',
+                  subtitleWidget: const _VersionLabel(),
                 ),
               ],
             ),
@@ -592,6 +594,45 @@ class _TravelDaysSheet extends StatelessWidget {
           ),
         const SizedBox(height: 8),
       ],
+    );
+  }
+}
+
+/// الإصدار الحقيقي من الحزمة، مش رقم مكتوب بالإيد.
+class _VersionLabel extends StatefulWidget {
+  const _VersionLabel();
+
+  @override
+  State<_VersionLabel> createState() => _VersionLabelState();
+}
+
+class _VersionLabelState extends State<_VersionLabel> {
+  String? _label;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    String label = kAppVersionFallback;
+    try {
+      final PackageInfo info = await PackageInfo.fromPlatform();
+      final String build = info.buildNumber;
+      label = build.isEmpty ? info.version : '${info.version} ($build)';
+    } catch (_) {
+      // في الاختبارات أو على منصة مش مدعومة بنرجع للرقم اللي في pubspec.
+    }
+    if (!mounted) return;
+    setState(() => _label = label);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      _label ?? kAppVersionFallback,
+      style: Brand.body(size: 12.5, color: Brand.textMuted),
     );
   }
 }

@@ -29,6 +29,11 @@ class PrayerTimesScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: <Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _BackPill(onTap: () => Navigator.of(context).maybePop()),
+            ),
+            const SizedBox(height: 6),
             Text(s.prayerTimes, style: Brand.heading(size: 28)),
             const SizedBox(height: 4),
             Text(
@@ -217,6 +222,39 @@ class _PrayerRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// سهم رجوع صغير بشكل التطبيق، مش app bar.
+class _BackPill extends StatelessWidget {
+  const _BackPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: Brand.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: Brand.border),
+          ),
+          child: const Icon(
+            Icons.arrow_back,
+            size: 18,
+            color: Brand.textPrimary,
+          ),
+        ),
       ),
     );
   }

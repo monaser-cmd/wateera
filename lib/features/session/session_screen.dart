@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/brand.dart';
 import '../../core/format.dart';
@@ -14,8 +16,67 @@ import '../../widgets/motion.dart';
 import '../../state/session_controller.dart';
 import '../prayer/prayer_mode_sheet.dart';
 
-class SessionScreen extends StatelessWidget {
+class SessionScreen extends StatefulWidget {
   const SessionScreen({super.key});
+
+  @override
+  State<SessionScreen> createState() => _SessionScreenState();
+}
+
+class _SessionScreenState extends State<SessionScreen> {
+  SessionController? _session;
+  SessionPhase? _lastPhase;
+  bool _wakelockOn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _bind(context.read<AppState>().session);
+    });
+  }
+
+  void _bind(SessionController session) {
+    _session = session;
+    _lastPhase = session.phase;
+    session.addListener(_onSessionChanged);
+    _syncWakelock(session);
+  }
+
+  /// الشاشة تفضل صاحية طول ما فيه جلسة شغّالة، وتتساب لما الجلسة تخلص.
+  void _syncWakelock(SessionController session) {
+    final bool keepAwake = session.phase == SessionPhase.running ||
+        session.phase == SessionPhase.paused ||
+        session.phase == SessionPhase.prayerBreak;
+    if (keepAwake == _wakelockOn) return; // العدّاد بينده كل ثانية
+    _wakelockOn = keepAwake;
+    if (keepAwake) {
+      WakelockPlus.enable().catchError((Object _) {});
+    } else {
+      WakelockPlus.disable().catchError((Object _) {});
+    }
+  }
+
+  void _onSessionChanged() {
+    final SessionController? session = _session;
+    if (session == null) return;
+    _syncWakelock(session);
+    if (_lastPhase != SessionPhase.finished && session.phase == SessionPhase.finished) {
+      HapticFeedback.mediumImpact().catchError((Object _) {});
+    }
+    _lastPhase = session.phase;
+  }
+
+  @override
+  void dispose() {
+    _session?.removeListener(_onSessionChanged);
+    if (_wakelockOn) {
+      _wakelockOn = false;
+      WakelockPlus.disable().catchError((Object _) {});
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +149,7 @@ class _RunningView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            strings.oneSessionIsEnough,
+            '${minutesPhrase(session.plannedMinutes, strings)} ${strings.focusWord}',
             style: Brand.heading(size: 17, weight: 600),
             textAlign: TextAlign.center,
           ),
@@ -151,12 +212,18 @@ class _RunningView extends StatelessWidget {
               ),
             ),
           FilledButton(
-            onPressed: paused ? session.resume : session.pause,
+            onPressed: () {
+              HapticFeedback.lightImpact().catchError((Object _) {});
+              paused ? session.resume() : session.pause();
+            },
             child: Text(paused ? strings.resume : strings.pause),
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: session.end,
+            onPressed: () {
+              HapticFeedback.lightImpact().catchError((Object _) {});
+              session.end();
+            },
             child: Text(strings.endSession, style: Brand.body(size: 14, color: Brand.textMuted)),
           ),
         ],
@@ -228,7 +295,10 @@ class _PrayerBreakView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: app.session.end,
+            onPressed: () {
+              HapticFeedback.lightImpact().catchError((Object _) {});
+              app.session.end();
+            },
             child: Text(strings.endSession, style: Brand.body(size: 14, color: Brand.textMuted)),
           ),
         ],
@@ -277,7 +347,7 @@ class _FinishedView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            completed ? strings.sessionDone : strings.noSessionsToday,
+            completed ? strings.sessionDone : strings.sessionEndedEarly,
             style: Brand.body(size: 13.5, color: Brand.textMuted),
             textAlign: TextAlign.center,
           ),

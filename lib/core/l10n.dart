@@ -79,7 +79,11 @@ class AppStrings {
   String get sessionStoppedTitle => _t('الجلسة اتقفلت', 'Session ended');
   String get backToToday => _t('رجوع لليوم', 'Back to today');
   String get focusFor => _t('هتركّز لمدة', 'Focus for');
-  String get oneSessionIsEnough => _t('جلسة واحدة تكفي', 'One session is enough');
+  String get focusWord => _t('تركيز', 'of focus');
+  String get sessionStopsAtAdhan =>
+      _t('الجلسة بتقف لوحدها مع الأذان، وبتكمّل من نفس المكان بعده.', 'The session pauses by itself at the adhan and picks up right after.');
+  String get sessionEndedEarly =>
+      _t('الجلسة اتقفلت بدري، والوقت اللي اتعمل اتحفظ.', 'You ended early. The time you did is saved.');
   String get adhanStopped => _t('الأذان. الجلسة اتوقفت — هترجع من نفس المكان.',
       'Adhan. The session paused; it resumes from the same place.');
   String get continueWhereYouLeft => _t('كمّل من حيث ما وقفت', 'Continue where you left off');
