@@ -90,6 +90,13 @@ void main() {
     expect(find.textContaining('الفجر 19.5'), findsOneWidget);
     expect(find.text('القبلة'), findsOneWidget);
     expect(find.text('الشروق'), findsOneWidget);
+
+    // الشاشة دي route لوحدها: لازم يبقى تحتها Material، وإلا MaterialApp
+    // بيورّث ستايل الخط الأصفر المزدوج تحت كل نص (اللي المستخدم شافه على الجهاز).
+    expect(
+      find.ancestor(of: find.text('القبلة'), matching: find.byType(Material)),
+      findsWidgets,
+    );
   });
 
   testWidgets('الإعدادات بتعرض اللغة والأرقام والهدوء', (WidgetTester tester) async {
