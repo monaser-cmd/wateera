@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.provider.Settings
 import io.flutter.plugin.common.MethodCall
@@ -18,10 +20,29 @@ import io.flutter.plugin.common.MethodChannel
  * start         -> { blockedPackages: List<String> } يبدأ خدمة الجلسة
  * stop          -> يوقف الخدمة ويشيل الشاشة
  */
-class QuietModeHandler(private val context: Context) : MethodChannel.MethodCallHandler {
+class QuietModeHandler(
+    private val context: Context,
+    private val channel: MethodChannel,
+) : MethodChannel.MethodCallHandler {
 
     companion object {
         const val CHANNEL = "wateera/quiet"
+    }
+
+    init {
+        // الشاشة الهادية فوق التطبيق بتنهي الهدوء محليًا؛ من غير السطر ده
+        // Flutter مكانش بيعرف، فالجلسة كانت تفضل شغالة بحالة قديمة.
+        QuietSessionService.onEndRequested = { notifyEndRequested() }
+    }
+
+    private fun notifyEndRequested() {
+        Handler(Looper.getMainLooper()).post {
+            try {
+                channel.invokeMethod("onEndRequested", null)
+            } catch (_: Exception) {
+                // المحرك قفل قبل ما الإشارة توصل — مش مشكلة، مفيش جلسة تتحفظ.
+            }
+        }
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

@@ -11,8 +11,11 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
 
         // قناة الهدوء: الوصول للاستخدام + خدمة خلفية + شاشة فوق التطبيقات.
-        MethodChannel(messenger, QuietModeHandler.CHANNEL).setMethodCallHandler(
-            QuietModeHandler(applicationContext)
+        // بنمرر القناة نفسها للمعالج عشان يقدر يبلّغ Flutter لو المستخدم
+        // أنهى الهدوء من الشاشة اللي فوق التطبيق.
+        val quietChannel = MethodChannel(messenger, QuietModeHandler.CHANNEL)
+        quietChannel.setMethodCallHandler(
+            QuietModeHandler(applicationContext, quietChannel)
         )
 
         // قناة النسخة الاحتياطية: حفظ ملف JSON في التنزيلات.

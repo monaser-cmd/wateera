@@ -52,6 +52,9 @@ class QuietSessionService : Service() {
         }
 
         fun stop(context: Context) {
+            // لو الخدمة قافلة أصلاً (المستخدم أنهى الهدوء من الشاشة) مفيش
+            // داعي نبدأها من تاني عشان نقولها قفي.
+            if (!isRunning) return
             context.startService(
                 Intent(context, QuietSessionService::class.java).apply { action = ACTION_STOP }
             )

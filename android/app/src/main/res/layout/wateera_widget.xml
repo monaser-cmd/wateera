@@ -35,12 +35,12 @@
         android:textSize="28sp"
         android:textStyle="bold" />
 
-    <TextView
+    <Chronometer
         android:id="@+id/widget_remaining"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="فاضل 25 دقيقة"
+        android:countDown="true"
         android:textColor="#F4F1FA"
         android:textSize="12sp" />
 

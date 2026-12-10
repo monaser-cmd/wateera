@@ -408,10 +408,12 @@ class AppState extends ChangeNotifier {
     final String sessionsLabel = arabic
         ? (sessions == 0 ? 'النهارده: مفيش جلسات لسه' : 'النهارده: $sessions جلسة')
         : 'Today: $sessions sessions';
+    final int remainingMs = dayPlan.untilNextPrayer.inMilliseconds;
     _homeWidget.update(
       prayer: name,
       time: time,
       remaining: remaining,
+      remainingMs: remainingMs < 0 ? 0 : remainingMs,
       sessions: sessionsLabel,
     );
   }
@@ -445,27 +447,41 @@ class AppState extends ChangeNotifier {
     _notificationStatus = await _notifications.status();
   }
 
+  /// كام يوم بنجدول لهم قدام. قبل كده كانوا يومين بس، فالإشعارات كانت
+  /// بتموت بعد يومين لو التطبيق مقفل. عشرة أيام بتغطي فترة معقولة،
+  /// وبتتجدد كل مرة التطبيق يفتح أو الجهاز يرجع يشتغل.
+  static const int _alarmDays = 10;
+
   List<PrayerAlarmItem> _alarmItems() {
     final DayPlan dayPlan = plan;
     final DateTime nowTs = now;
+    final DateTime cutoff = nowTs.add(const Duration(seconds: 45));
     final List<PrayerAlarmItem> items = <PrayerAlarmItem>[];
-    for (final MapEntry<PrayerKey, DateTime> entry in dayPlan.today.entries) {
-      if (!entry.key.isPrayer) continue;
-      if (!entry.value.isAfter(nowTs.add(const Duration(seconds: 45)))) continue;
-      items.add(_alarm(entry.key.index + 1, entry.key, entry.value));
-      if (_settings.adhanWarning) {
-        final DateTime warnAt = entry.value.subtract(const Duration(minutes: 10));
-        if (warnAt.isAfter(nowTs.add(const Duration(seconds: 45)))) {
-          items.add(_warningAlarm(entry.key.index + 21, entry.key, warnAt));
-        }
+    for (int day = 0; day < _alarmDays; day++) {
+      final Iterable<MapEntry<PrayerKey, DateTime>> entries;
+      if (day == 0) {
+        entries = dayPlan.today.entries;
+      } else if (day == 1) {
+        entries = dayPlan.tomorrow.entries;
+      } else {
+        entries = PrayerEngine.dayFor(
+          city: city,
+          cityDate: cityDate.add(Duration(days: day)),
+          settings: _settings,
+        ).entries;
       }
-    }
-    for (final MapEntry<PrayerKey, DateTime> entry in dayPlan.tomorrow.entries) {
-      if (!entry.key.isPrayer) continue;
-      items.add(_alarm(entry.key.index + 11, entry.key, entry.value));
-      if (_settings.adhanWarning) {
-        final DateTime warnAt = entry.value.subtract(const Duration(minutes: 10));
-        items.add(_warningAlarm(entry.key.index + 31, entry.key, warnAt));
+      // كل يوم له ٢٠ خانة: ١٠ للصلوات و١٠ للتنبيه اللي قبلها.
+      final int base = day * 20;
+      for (final MapEntry<PrayerKey, DateTime> entry in entries) {
+        if (!entry.key.isPrayer) continue;
+        if (!entry.value.isAfter(cutoff)) continue;
+        items.add(_alarm(base + entry.key.index, entry.key, entry.value));
+        if (_settings.adhanWarning) {
+          final DateTime warnAt = entry.value.subtract(const Duration(minutes: 10));
+          if (warnAt.isAfter(cutoff)) {
+            items.add(_warningAlarm(base + 10 + entry.key.index, entry.key, warnAt));
+          }
+        }
       }
     }
     return items;

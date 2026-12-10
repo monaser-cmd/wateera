@@ -33,8 +33,17 @@ class FakeQuietMode implements QuietModeService {
   Future<void> stop() async {
     if (statusValue == QuietStatus.active) statusValue = QuietStatus.ready;
   }
+  void Function()? _endHandler;
+
   @override
-  void attachEndHandler(void Function() handler) {}
+  void attachEndHandler(void Function() handler) {
+    _endHandler = handler;
+  }
+
+  /// محاكاة ضغط «إنهاء الهدوء» من الشاشة اللي فوق التطبيق (الطبقة الأصلية).
+  void endFromNative() {
+    _endHandler?.call();
+  }
 
   @override
   Future<List<InstalledApp>> listApps() async => const <InstalledApp>[

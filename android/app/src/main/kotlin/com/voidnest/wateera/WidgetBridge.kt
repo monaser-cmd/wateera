@@ -19,6 +19,7 @@ class WidgetBridge(private val context: Context) : MethodChannel.MethodCallHandl
                     call.argument<String>("prayer") ?: "",
                     call.argument<String>("time") ?: "",
                     call.argument<String>("remaining") ?: "",
+                    (call.argument<Number>("remainingMs") ?: 0).toLong(),
                     call.argument<String>("sessions") ?: ""
                 )
                 WateeraWidgetProvider.updateAll(context)
