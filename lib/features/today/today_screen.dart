@@ -707,6 +707,7 @@ class _BlockedAppsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int count = app.blockedPackages.length;
+    final bool chosen = app.settings.blockedPackagesChosen;
     return WateeraCard(
       padding: const EdgeInsets.all(14),
       onTap: onTap,
@@ -719,7 +720,7 @@ class _BlockedAppsCard extends StatelessWidget {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  strings.blockedAppsClosed,
+                  chosen ? strings.blockedAppsClosed : strings.blockedAppsTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Brand.body(size: 11.5, color: Brand.textMuted),
@@ -728,32 +729,38 @@ class _BlockedAppsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: <Widget>[
-              Text(
-                toDigits('$count', eastern: app.easternDigits),
-                style: Brand.numbers(
-                  size: 26,
-                  color: Brand.textPrimary,
-                  weight: FontWeight.w700,
+          if (chosen)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: <Widget>[
+                Text(
+                  toDigits('$count', eastern: app.easternDigits),
+                  style: Brand.numbers(
+                    size: 26,
+                    color: Brand.textPrimary,
+                    weight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  strings.appsWord,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Brand.body(size: 11.5, color: Brand.textMuted),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    strings.appsWord,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Brand.body(size: 11.5, color: Brand.textMuted),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            )
+          else
+            Text(
+              strings.blockedAppsChoose,
+              style: Brand.body(size: 15, weight: FontWeight.w600, color: Brand.accent),
+            ),
           const SizedBox(height: 6),
           Text(
-            strings.blockedAppsHint,
+            chosen ? strings.blockedAppsHint : strings.blockedAppsChooseHint,
             style: Brand.body(size: 11, color: Brand.textMuted),
           ),
         ],

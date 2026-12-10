@@ -149,6 +149,7 @@ class AppSettings {
     this.quietModeEnabled = false,
     this.prayerNotifications = false,
     this.blockedPackages = const <String>[],
+    this.blockedPackagesChosen = false,
     this.adhanWarning = true,
     this.travelCityId,
     this.travelUntil,
@@ -156,7 +157,6 @@ class AppSettings {
     this.prayerLockMinutes = 7,
     this.onboardingDone = false,
     this.hijriOffsetDays = 0,
-    this.plusUnlocked = false,
     this.nextPrayerTicker = false,
   });
 
@@ -180,6 +180,9 @@ class AppSettings {
   /// الباكدجات اللي الهدوء بيقفلها. فاضية = استخدم القائمة الافتراضية.
   final List<String> blockedPackages;
 
+  /// هل المستخدم اختار بنفسه؟ (فاضي + مختار = مبيدقش حاجة، مش "ارجع للافتراضي").
+  final bool blockedPackagesChosen;
+
   /// تنبيه ١٠ دقايق قبل الأذان، عشان الجلسة تقف بهدوء.
   final bool adhanWarning;
 
@@ -190,7 +193,6 @@ class AppSettings {
   final int prayerLockMinutes;
   final bool onboardingDone;
   final int hijriOffsetDays;
-  final bool plusUnlocked;
 
   /// إشعار دائم صامت بالصلاة الجاية والوقت الباقي عليها.
   final bool nextPrayerTicker;
@@ -214,6 +216,7 @@ class AppSettings {
     bool? prayerNotifications,
     bool? nextPrayerTicker,
     List<String>? blockedPackages,
+    bool? blockedPackagesChosen,
     bool? adhanWarning,
     String? travelCityId,
     String? travelUntil,
@@ -221,7 +224,6 @@ class AppSettings {
     int? prayerLockMinutes,
     bool? onboardingDone,
     int? hijriOffsetDays,
-    bool? plusUnlocked,
   }) {
     return AppSettings(
       cityId: cityId ?? this.cityId,
@@ -240,6 +242,7 @@ class AppSettings {
       prayerNotifications: prayerNotifications ?? this.prayerNotifications,
       nextPrayerTicker: nextPrayerTicker ?? this.nextPrayerTicker,
       blockedPackages: blockedPackages ?? this.blockedPackages,
+      blockedPackagesChosen: blockedPackagesChosen ?? this.blockedPackagesChosen,
       adhanWarning: adhanWarning ?? this.adhanWarning,
       travelCityId: travelCityId ?? this.travelCityId,
       travelUntil: travelUntil ?? this.travelUntil,
@@ -247,7 +250,6 @@ class AppSettings {
       prayerLockMinutes: prayerLockMinutes ?? this.prayerLockMinutes,
       onboardingDone: onboardingDone ?? this.onboardingDone,
       hijriOffsetDays: hijriOffsetDays ?? this.hijriOffsetDays,
-      plusUnlocked: plusUnlocked ?? this.plusUnlocked,
     );
   }
 
@@ -268,6 +270,7 @@ class AppSettings {
         'prayerNotifications': prayerNotifications,
         'nextPrayerTicker': nextPrayerTicker,
         'blockedPackages': blockedPackages,
+        'blockedPackagesChosen': blockedPackagesChosen,
         'adhanWarning': adhanWarning,
         'travelCityId': travelCityId,
         'travelUntil': travelUntil,
@@ -275,7 +278,6 @@ class AppSettings {
         'prayerLockMinutes': prayerLockMinutes,
         'onboardingDone': onboardingDone,
         'hijriOffsetDays': hijriOffsetDays,
-        'plusUnlocked': plusUnlocked,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -326,7 +328,6 @@ class AppSettings {
       prayerLockMinutes: (json['prayerLockMinutes'] as num?)?.toInt() ?? 7,
       onboardingDone: json['onboardingDone'] as bool? ?? false,
       hijriOffsetDays: (json['hijriOffsetDays'] as num?)?.toInt() ?? 0,
-      plusUnlocked: json['plusUnlocked'] as bool? ?? false,
     );
   }
 }

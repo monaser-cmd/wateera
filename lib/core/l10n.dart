@@ -29,6 +29,16 @@ class AppStrings {
   String get onboardingMethodBody => _t(
       'كل طريقة بزوايا مختلفة للفجر والعشاء. اختار اللي بيتّبع في مسجدك، وتقدر تعدّل الدقايق بعدين.',
       'Each method uses different Fajr and Isha angles. Pick what your local mosque follows; you can adjust minutes later.');
+  String get onboardingNotifTitle => _t('إشعارات الصلاة', 'Prayer notifications');
+  String get onboardingNotifBody => _t(
+      'إشعار هادي وقت كل صلاة، وتنبيه قبلها بعشر دقايق لو تحب. من غير صوت عالي ولا إعلانات.',
+      'A quiet notification at each prayer, plus a ten-minute heads-up if you want. No loud sound, no ads.');
+  String get onboardingNotifEnable => _t('فعّل الإشعارات', 'Turn on notifications');
+  String get onboardingNotifGranted => _t('الإشعارات شغالة. تقدر تقفلها من الإعدادات في أي وقت.',
+      'Notifications are on. You can turn them off in settings any time.');
+  String get onboardingNotifDenied => _t(
+      'ماشي، هنكمّل من غير إشعارات. تقدر تفتحها من الإعدادات لما تحب.',
+      'Fine, we will carry on without notifications. You can enable them in settings later.');
   String get onboardingStart => _t('ابدأ', 'Start');
   String get next => _t('التالي', 'Next');
   String get skip => _t('تخطّي', 'Skip');
@@ -103,6 +113,7 @@ class AppStrings {
 
   // المواقيت
   String get prayerTimes => _t('مواقيت النهارده', 'Today\'s times');
+  String get prayerTimesDetails => _t('تفاصيل المواقيت', 'Times details');
   String get fajr => _t('الفجر', 'Fajr');
   String get sunrise => _t('الشروق', 'Sunrise');
   String get dhuhr => _t('الظهر', 'Dhuhr');
@@ -211,6 +222,11 @@ class AppStrings {
   String get backupRestore => _t('استرجاع', 'Restore');
   String get backupRestoreHint => _t('الصق نص النسخة هنا', 'Paste the backup text here');
   String get backupRestored => _t('اتسترجع', 'Restored');
+  String get backupRestoreConfirm => _t(
+      'الاسترجاع هيستبدل إعداداتك وجلساتك ومهامك باللي في النسخة. تكمل؟',
+      'Restoring replaces your settings, sessions and tasks with the backup. Continue?');
+  String get backupRestoreYes => _t('أيوه، استرجع', 'Yes, restore');
+  String get backupRestoreNo => _t('لأ، سيبه', 'No, keep mine');
   String get backupInvalid => _t('النص ده مش نسخة وتيرة صالحة', 'That is not a valid Wateera backup');
   String get adhanWarning => _t('تنبيه قبل الأذان', 'Before-adhan alert');
   String get adhanWarningBody => _t(
@@ -224,9 +240,14 @@ class AppStrings {
   String get blockedAppsSave => _t('احفظ التغييرات', 'Save changes');
   String get blockedAppsSaved => _t('اتحفظ الاختيار', 'Saved');
   String get blockedAppsEmpty => _t('مفيش تطبيقات ظاهرة', 'No apps to show');
-  String get blockedAppsFallback => _t(
-      'دي القائمة الافتراضية. قائمة تطبيقات جهازك بتظهر على أندرويد بس.',
-      'This is the default list. Your device apps show on Android only.');
+  String get blockedAppsNoDevice => _t(
+      'مش عارفين نقرا تطبيقات الجهاز دلوقتي. جرّب تاني.',
+      "Couldn't read the device apps right now. Try again.");
+  String get blockedAppsRetry => _t('حاول تاني', 'Retry');
+  String get blockedAppsChoose => _t('اختار التطبيقات', 'Choose apps');
+  String get blockedAppsChooseHint =>
+      _t('اختار اللي بيشدّك وقت الهدوء', 'Pick what pulls you during quiet');
+  String get blockedAppsNone => _t('مفيش تطبيقات مختارة', 'No apps picked');
   String get prayerLock => _t('قفل بعد الأذان', 'Lock after adhan');
   String get prayerLockBody => _t('من 5 لـ 10 دقايق، وفي زر طارئ دايمًا موجود.',
       'Five to ten minutes, with an emergency button always available.');

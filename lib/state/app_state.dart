@@ -82,10 +82,12 @@ class AppState extends ChangeNotifier {
   /// بوصلة الجهاز. الشاشة بتشترك فيها وبتفصل لما تتقفل.
   CompassService get compass => _compass;
 
-  /// الباكدجات اللي الهدوء بيقفلها: اختيار المستخدم، أو القائمة الافتراضية.
-  List<String> get blockedPackages => _settings.blockedPackages.isEmpty
-      ? defaultBlockedPackages
-      : List<String>.unmodifiable(_settings.blockedPackages);
+  /// الباكدجات اللي الهدوء بيقفلها: اختيار المستخدم بالظبط.
+  ///
+  /// مفيش قائمة افتراضية متخيّلة: قبل ما يختار، الهدوء مش بيقفل حاجة، والشاشات
+  /// بتقول «اختار التطبيقات» بدل ما تدّعي رقم.
+  List<String> get blockedPackages =>
+      List<String>.unmodifiable(_settings.blockedPackages);
 
   /// تطبيقات الجهاز اللي ليها أيقونة في اللانشر.
   Future<List<InstalledApp>> installedApps() => _quiet.listApps();

@@ -49,6 +49,30 @@ class _BackupScreenState extends State<BackupScreen> {
     final AppStrings s = StringsScope.of(context);
     final String raw = _controller.text.trim();
     if (raw.isEmpty) return;
+    // الاسترجاع بيستبدل كل حاجة، فبنسأل الأول.
+    final bool? go = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        backgroundColor: Brand.surfaceRaised,
+        title: Text(s.backupRestore, style: Brand.heading(size: 18)),
+        content: Text(s.backupRestoreConfirm, style: Brand.body(size: 14)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(s.backupRestoreNo),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: Brand.accent),
+            child: Text(
+              s.backupRestoreYes,
+              style: Brand.body(size: 14, weight: FontWeight.w600, color: Brand.background),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (go != true || !mounted) return;
     setState(() => _busy = true);
     try {
       final int restored = await context.read<AppState>().importBackup(raw);

@@ -39,18 +39,8 @@ class _BlockedAppsScreenState extends State<BlockedAppsScreen> {
     if (!mounted) return;
     setState(() {
       _fromDevice = apps.isNotEmpty;
-      _apps = apps.isEmpty ? fallbackInstalledApps(app.isArabic) : apps;
-      if (_selected.isEmpty) {
-        // مفيش اختيار محفوظ: بنعلّم الافتراضي اللي موجود على الجهاز بس.
-        final Set<String> defaults = defaultBlockedPackages.toSet();
-        _selected = _apps
-            .where((InstalledApp item) => defaults.contains(item.packageName))
-            .map((InstalledApp item) => item.packageName)
-            .toSet();
-        if (_selected.isEmpty && !_fromDevice) {
-          _selected = defaults;
-        }
-      }
+      _apps = apps;
+      // مفيش أي تطبيق بيتعلّم من نفسه: المستخدم هو اللي بيختار.
       _loading = false;
     });
   }
@@ -58,8 +48,10 @@ class _BlockedAppsScreenState extends State<BlockedAppsScreen> {
   Future<void> _save() async {
     final AppStrings s = StringsScope.of(context);
     final AppState app = context.read<AppState>();
-    await app.patchSettings((AppSettings current) =>
-        current.copyWith(blockedPackages: _selected.toList(growable: false)));
+    await app.patchSettings((AppSettings current) => current.copyWith(
+          blockedPackages: _selected.toList(growable: false),
+          blockedPackagesChosen: true,
+        ));
     if (!mounted) return;
     if (widget.embedded) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -122,9 +114,23 @@ class _BlockedAppsScreenState extends State<BlockedAppsScreen> {
                         ),
                         if (!_fromDevice) ...<Widget>[
                           const SizedBox(height: 10),
-                          Text(
-                            s.blockedAppsFallback,
-                            style: Brand.body(size: 11.5, color: Brand.textMuted),
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  s.blockedAppsNoDevice,
+                                  style: Brand.body(size: 11.5, color: Brand.textMuted),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() => _loading = true);
+                                  _load();
+                                },
+                                child: Text(s.blockedAppsRetry,
+                                    style: Brand.body(size: 12.5)),
+                              ),
+                            ],
                           ),
                         ],
                       ],

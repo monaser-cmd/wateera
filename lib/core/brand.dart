@@ -26,22 +26,6 @@ class Brand {
   static const Color border = Color(0x1FFFFFFF);
 
   /// أسماء قديمة، بتشاور على الألوان الجديدة عشان أي كود قديم يفضل شغال.
-  @Deprecated('استخدم accent')
-  static const Color deepGreen = accent;
-  @Deprecated('استخدم background')
-  static const Color warmWhite = background;
-  @Deprecated('استخدم surfaceSoft')
-  static const Color sand = surfaceSoft;
-  @Deprecated('استخدم accentSoft')
-  static const Color gold = accentSoft;
-  @Deprecated('استخدم textPrimary')
-  static const Color charcoal = textPrimary;
-  @Deprecated('استخدم textMuted')
-  static const Color muted = textMuted;
-  @Deprecated('استخدم border')
-  static const Color hairline = border;
-  @Deprecated('استخدم accentTint')
-  static const Color greenTint = accentTint;
 
   /// توهّج جاهز للكروت والأزرار.
   static List<BoxShadow> glowShadow({

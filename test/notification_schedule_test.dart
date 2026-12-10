@@ -10,6 +10,7 @@ import 'package:wateera/state/app_state.dart';
 class FakeNotifications implements PrayerNotificationService {
   List<PrayerAlarmItem> scheduled = <PrayerAlarmItem>[];
   int cancelCount = 0;
+  bool grant = true;
   bool? tickerEnabled;
   String? tickerTitle;
   int? tickerAtMs;
@@ -18,7 +19,7 @@ class FakeNotifications implements PrayerNotificationService {
   Future<NotificationStatus> status() async => NotificationStatus.granted;
 
   @override
-  Future<bool> requestPermission() async => true;
+  Future<bool> requestPermission() async => grant;
 
   @override
   Future<int> schedule(List<PrayerAlarmItem> items) async {

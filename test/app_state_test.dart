@@ -92,7 +92,7 @@ void main() {
     );
     await first.init();
     await first.patchSettings((AppSettings s) =>
-        s.copyWith(arabic: false, cityId: 'riyadh', plusUnlocked: true, onboardingDone: true));
+        s.copyWith(arabic: false, cityId: 'riyadh', onboardingDone: true));
     await first.addSession(sessionOn(first.cityDate));
     first.dispose();
 
@@ -106,7 +106,7 @@ void main() {
 
     expect(second.settings.arabic, isFalse);
     expect(second.settings.cityId, 'riyadh');
-    expect(second.settings.plusUnlocked, isTrue);
+    expect(second.settings.cityId, 'riyadh');
     expect(second.sessions.length, 1);
     expect(second.sessions.first.completed, isTrue);
     second.dispose();
@@ -195,7 +195,6 @@ void main() {
       durations: <int>[30, 60],
       defaultDuration: 30,
       easternDigits: true,
-      plusUnlocked: true,
     );
     final AppSettings decoded =
         AppSettings.fromJson(jsonDecode(jsonEncode(settings.toJson())) as Map<String, dynamic>);
@@ -207,6 +206,6 @@ void main() {
     expect(decoded.adjustmentFor(PrayerKey.isha), -2);
     expect(decoded.durations, <int>[30, 60]);
     expect(decoded.easternDigits, isTrue);
-    expect(decoded.plusUnlocked, isTrue);
+    expect(decoded.defaultDuration, 30);
   });
 }

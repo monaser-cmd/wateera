@@ -33,7 +33,7 @@ Future<void> openSessionFlow(BuildContext context, {int? minutes, String? taskId
   if (chosen == null || !context.mounted) return;
   HapticFeedback.lightImpact().catchError((Object _) {});
   app.session.start(chosen, taskId: taskId);
-  if (app.settings.quietModeEnabled) {
+  if (app.settings.quietModeEnabled && app.blockedPackages.isNotEmpty) {
     await app.startQuiet(app.blockedPackages);
   }
   if (!context.mounted) return;

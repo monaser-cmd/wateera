@@ -210,6 +210,29 @@ void main() {
     await shoot(tester, '16_session_task');
   });
 
+  testWidgets('settings short', (WidgetTester tester) async {
+    await boot(tester, settings: const AppSettings(onboardingDone: true));
+    await tester.tap(find.text('الإعدادات').last);
+    await shoot(tester, '18_settings_short');
+  });
+
+  testWidgets('prayer settings', (WidgetTester tester) async {
+    await boot(tester, settings: const AppSettings(onboardingDone: true, prayerNotifications: true));
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تفاصيل المواقيت').last);
+    await shoot(tester, '19_prayer_settings');
+  });
+
+  testWidgets('onboarding notifications', (WidgetTester tester) async {
+    await boot(tester, settings: const AppSettings());
+    for (int i = 0; i < 3; i++) {
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+    }
+    await shoot(tester, '20_onboarding_notifications');
+  });
+
   testWidgets('qibla', (WidgetTester tester) async {
     final FakeCompassShot compass = FakeCompassShot();
     await boot(
@@ -241,6 +264,8 @@ void main() {
       ),
     );
     await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تفاصيل المواقيت').last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('الصلاة الجاية على شاشة القفل'), 300);
     await tester.pumpAndSettle();

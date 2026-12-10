@@ -27,7 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _next() {
-    if (_page == 2) {
+    if (_page == 3) {
       context.read<AppState>().patchSettings((AppSettings s) => s.copyWith(onboardingDone: true));
       return;
     }
@@ -61,6 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   _WelcomePage(strings: s),
                   _CityPage(strings: s, app: app),
                   _MethodPage(strings: s, app: app),
+                  _NotificationPage(strings: s, app: app),
                 ],
               ),
             ),
@@ -71,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      for (int i = 0; i < 3; i++)
+                      for (int i = 0; i < 4; i++)
                         AnimatedContainer(
                           duration: Brand.motion,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -87,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 20),
                   FilledButton(
                     onPressed: _next,
-                    child: Text(_page == 2 ? s.onboardingStart : s.next),
+                    child: Text(_page == 3 ? s.onboardingStart : s.next),
                   ),
                 ],
               ),
@@ -224,6 +225,64 @@ class _MethodPage extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// آخر خطوة: إذن الإشعارات. من غير إذن التطبيق بيفضل شغّال، بس المستخدم مش
+/// هيعرف إن الصلاة دخلت وهو مش فاتح الشاشة.
+class _NotificationPage extends StatefulWidget {
+  const _NotificationPage({required this.strings, required this.app});
+
+  final AppStrings strings;
+  final AppState app;
+
+  @override
+  State<_NotificationPage> createState() => _NotificationPageState();
+}
+
+class _NotificationPageState extends State<_NotificationPage> {
+  bool? _granted;
+  bool _busy = false;
+
+  Future<void> _ask() async {
+    setState(() => _busy = true);
+    final bool granted = await context.read<AppState>().requestNotificationPermission();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _granted = granted;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = widget.strings;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(s.onboardingNotifTitle, style: Brand.heading(size: 24)),
+          const SizedBox(height: 10),
+          Text(s.onboardingNotifBody, style: Brand.body(size: 14, color: Brand.textMuted)),
+          const SizedBox(height: 20),
+          if (_granted == null)
+            FilledButton.tonal(
+              onPressed: _busy ? null : _ask,
+              child: Text(s.onboardingNotifEnable, style: Brand.body(size: 15)),
+            )
+          else
+            Text(
+              _granted! ? s.onboardingNotifGranted : s.onboardingNotifDenied,
+              style: Brand.body(
+                size: 13.5,
+                color: _granted! ? Brand.accentSoft : Brand.textMuted,
+              ),
+            ),
         ],
       ),
     );

@@ -56,7 +56,8 @@ void main() {
     expect(find.text('الظهر'), findsWidgets);
     expect(find.textContaining('متبقي'), findsOneWidget);
     expect(find.text('تركيز اليوم'), findsOneWidget);
-    expect(find.text('تطبيقات مغلقة'), findsOneWidget);
+    // قبل ما يختار: دعوة للاختيار، مش رقم لتطبيقات مش مختارة.
+    expect(find.text('اختار التطبيقات'), findsWidgets);
     expect(find.text('مفيش مهام هنا. واحدة كفاية.'), findsOneWidget);
     expect(find.text('مفيش جلسات النهارده. مش مشكلة.'), findsOneWidget);
   });
@@ -115,8 +116,13 @@ void main() {
       }
     }
 
+    // تفاصيل المواقيت بقت في شاشة لوحدها بدل ٢٥ صف في تمرير واحد.
+    await tester.tap(find.text('تفاصيل المواقيت').last);
+    await tester.pumpAndSettle();
     expect(find.text('إشعار وقت الصلاة'), findsOneWidget);
     expect(find.text('تنبيه قبل الأذان'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await tester.pumpAndSettle();
 
     await scrollTo('العربي');
     expect(find.text('العربي'), findsOneWidget);

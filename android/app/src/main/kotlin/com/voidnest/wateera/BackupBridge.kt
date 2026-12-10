@@ -38,33 +38,66 @@ class BackupBridge(private val context: Context) : MethodChannel.MethodCallHandl
     private fun save(name: String, content: String): String? {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val values = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, name)
-                    put(MediaStore.Downloads.MIME_TYPE, "application/json")
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-                val resolver = context.contentResolver
-                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                    ?: return null
-                resolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(content.toByteArray(Charsets.UTF_8))
-                }
-                values.clear()
-                values.put(MediaStore.Downloads.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                "Downloads/$name"
+                saveViaMediaStore(name, content)
             } else {
-                @Suppress("DEPRECATION")
-                val dir = Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS
-                )
-                if (!dir.exists()) dir.mkdirs()
-                val file = File(dir, name)
-                file.writeText(content, Charsets.UTF_8)
-                file.absolutePath
+                saveLegacy(name, content)
             }
         } catch (_: Exception) {
             null
         }
+    }
+
+    /**
+     * أندرويد ١٠+ : MediaStore، ونفس الاسم بيتمسح قبله عشان مانعملش
+     * «wateera-backup (1).json» كل مرة.
+     */
+    private fun saveViaMediaStore(name: String, content: String): String? {
+        val resolver = context.contentResolver
+        val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+
+        val existing = resolver.query(
+            collection,
+            arrayOf(MediaStore.Downloads._ID),
+            "${MediaStore.Downloads.DISPLAY_NAME} = ?",
+            arrayOf(name),
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getLong(0) else null
+        }
+        if (existing != null) {
+            resolver.delete(
+                android.content.ContentUris.withAppendedId(collection, existing),
+                null,
+                null
+            )
+        }
+
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
+            put(MediaStore.Downloads.MIME_TYPE, "application/json")
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(collection, values) ?: return null
+        resolver.openOutputStream(uri)?.use { stream ->
+            stream.write(content.toByteArray(Charsets.UTF_8))
+        }
+        values.clear()
+        values.put(MediaStore.Downloads.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
+        return "Downloads/$name"
+    }
+
+    /**
+     * أندرويد ٩ وأقدم: مجلد التنزيلات العام محتاج إذن WRITE_EXTERNAL_STORAGE،
+     * ومفيش إذن في المانيفست عن قصد. فبنكتب في مجلد التطبيق نفسه (مفيش إذن،
+     * والملف بيفضل موجود وبيتقرا من نفس المكان).
+     */
+    private fun saveLegacy(name: String, content: String): String? {
+        val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            ?: context.filesDir
+        if (!dir.exists()) dir.mkdirs()
+        val file = File(dir, name)
+        file.writeText(content, Charsets.UTF_8)
+        return file.absolutePath
     }
 }
