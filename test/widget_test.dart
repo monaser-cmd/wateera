@@ -270,4 +270,23 @@ void main() {
     expect(app.session.plannedMinutes, 45);
     expect(find.text('45:00'), findsOneWidget);
   });
+
+  testWidgets('سجل الصلاة بيعلم الوقفة اللي وقتها دخل بس', (WidgetTester tester) async {
+    final AppState app = await pumpApp(tester);
+
+    expect(find.text('وقفاتك النهارده'), findsOneWidget);
+
+    // الفجر دخل وقته، فالتعليم شغال.
+    await tester.tap(find.byKey(const ValueKey<String>('prayer-mark-fajr')));
+    await tester.pumpAndSettle();
+    expect(app.isPrayedToday(PrayerKey.fajr), isTrue);
+
+    // العشاء لسه ما جاش، فالضغط مبيعملش حاجة.
+    await tester.tap(find.byKey(const ValueKey<String>('prayer-mark-isha')));
+    await tester.pumpAndSettle();
+    expect(app.isPrayedToday(PrayerKey.isha), isFalse);
+
+    // ومفيش أي كلام عن إن حد فاته حاجة.
+    expect(find.textContaining('فاتتك'), findsNothing);
+  });
 }

@@ -45,4 +45,5 @@ class StoreKeys {
   static const String settings = 'wateera.settings.v1';
   static const String sessions = 'wateera.sessions.v1';
   static const String tasks = 'wateera.tasks.v1';
+  static const String prayers = 'wateera.prayers.v1';
 }

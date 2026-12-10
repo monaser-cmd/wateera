@@ -44,6 +44,8 @@ class TodayScreen extends StatelessWidget {
           const SizedBox(height: 16),
           PrayerChips(plan: plan, strings: s, eastern: app.easternDigits),
           const SizedBox(height: 18),
+          PrayerLogCard(app: app, strings: s),
+          const SizedBox(height: 16),
           _SessionStartSlot(app: app, strings: s),
           const SizedBox(height: 16),
           IntrinsicHeight(
@@ -356,6 +358,108 @@ class PrayerChips extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// سجل الصلاة: خمس وقفات، المستخدم بيعلّم اللي صلاها. مفيش عدّاد فايت.
+class PrayerLogCard extends StatelessWidget {
+  const PrayerLogCard({super.key, required this.app, required this.strings});
+
+  final AppState app;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<PrayerKey> prayers =
+        prayerOrder.where((PrayerKey k) => k.isPrayer).toList();
+    return WateeraCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            strings.prayerLogTitle,
+            style: Brand.body(size: 14, weight: FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            strings.prayerLogHint,
+            style: Brand.body(size: 11.5, color: Brand.textMuted),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              for (final PrayerKey prayer in prayers)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: _PrayerMarkPill(
+                      key: ValueKey<String>('prayer-mark-${prayer.name}'),
+                      app: app,
+                      strings: strings,
+                      prayer: prayer,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrayerMarkPill extends StatelessWidget {
+  const _PrayerMarkPill({
+    super.key,
+    required this.app,
+    required this.strings,
+    required this.prayer,
+  });
+
+  final AppState app;
+  final AppStrings strings;
+  final PrayerKey prayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool marked = app.isPrayedToday(prayer);
+    final bool enabled = marked || app.canMarkPrayed(prayer);
+    final Color fg = marked
+        ? Brand.background
+        : (enabled ? Brand.textPrimary : Brand.textMuted.withValues(alpha: 0.45));
+    return Semantics(
+      button: true,
+      toggled: marked,
+      label: prayer.label(strings),
+      child: InkWell(
+        onTap: enabled ? () => context.read<AppState>().togglePrayed(prayer) : null,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: marked ? Brand.accent : Brand.surfaceSoft.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: marked ? Brand.accent : Brand.border),
+          ),
+          child: Column(
+            children: <Widget>[
+              if (marked)
+                Icon(Icons.check_rounded, size: 14, color: Brand.background)
+              else
+                const SizedBox(height: 14),
+              const SizedBox(height: 2),
+              Text(
+                prayer.label(strings),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Brand.body(size: 11.5, weight: FontWeight.w600, color: fg),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

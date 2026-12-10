@@ -411,3 +411,32 @@ class DayTask {
         done: json['done'] as bool? ?? false,
       );
 }
+
+/// علامة إن المستخدم صلّى وقفة معينة في يوم معين.
+/// مفيش حقل «فاتت» ومفيش عدّاد: الغياب هو ببساطة مفيش علامة.
+class PrayerMark {
+  const PrayerMark({required this.day, required this.prayer, required this.at});
+
+  final String day;
+  final PrayerKey prayer;
+  final int at;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'day': day,
+        'prayer': prayer.name,
+        'at': at,
+      };
+
+  static PrayerMark? fromJson(Map<String, dynamic> json) {
+    final Object? day = json['day'];
+    final Object? name = json['prayer'];
+    if (day is! String || name is! String) return null;
+    final PrayerKey? key = PrayerKey.values
+        .where((PrayerKey k) => k.name == name)
+        .cast<PrayerKey?>()
+        .firstWhere((PrayerKey? k) => k != null, orElse: () => null);
+    if (key == null) return null;
+    final Object? at = json['at'];
+    return PrayerMark(day: day, prayer: key, at: at is int ? at : 0);
+  }
+}

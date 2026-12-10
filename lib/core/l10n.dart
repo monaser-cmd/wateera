@@ -81,6 +81,9 @@ class AppStrings {
   String get focusFor => _t('هتركّز لمدة', 'Focus for');
   String get focusWord => _t('تركيز', 'of focus');
   String get sessionRunningCard => _t('جلسة شغالة', 'Session running');
+  String get prayerLogTitle => _t('وقفاتك النهارده', 'Your pauses today');
+  String get prayerLogHint =>
+      _t('علّم الوقفة لما تصلّي. من غير عدّاد ومن غير لوم.', 'Mark a pause once you pray it. No counters, no guilt.');
   String get openSession => _t('افتح الجلسة', 'Open session');
   String get sessionStopsAtAdhan =>
       _t('الجلسة بتقف لوحدها مع الأذان، وبتكمّل من نفس المكان بعده.', 'The session pauses by itself at the adhan and picks up right after.');

@@ -189,6 +189,7 @@ class AppState extends ChangeNotifier {
         _tasks = <DayTask>[];
       }
     }
+    await _loadPrayerMarks();
     _lastAnnouncedInstant = now;
     _quietState = await _quiet.status();
     _notificationStatus = await _notifications.status();
@@ -272,6 +273,74 @@ class AppState extends ChangeNotifier {
       StoreKeys.sessions,
       jsonEncode(_sessions.map((FocusSession s) => s.toJson()).toList()),
     );
+    notifyListeners();
+  }
+
+  /// سجل الصلاة: علامات بس. مفيش streaks ولا عدّاد فايت.
+  List<PrayerMark> _prayerMarks = <PrayerMark>[];
+
+  static const int _prayerMarkDays = 90;
+
+  Future<void> _loadPrayerMarks() async {
+    final String? raw = await store.read(StoreKeys.prayers);
+    if (raw == null || raw.isEmpty) return;
+    final List<PrayerMark> marks = <PrayerMark>[];
+    try {
+      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+      for (final dynamic item in decoded) {
+        if (item is! Map) continue;
+        final PrayerMark? mark = PrayerMark.fromJson(Map<String, dynamic>.from(item));
+        if (mark != null) marks.add(mark);
+      }
+    } on Object {
+      return;
+    }
+    final DateTime cutoff = cityDate.subtract(const Duration(days: _prayerMarkDays));
+    final String cutoffKey = dayKey(cutoff);
+    final List<PrayerMark> kept =
+        marks.where((PrayerMark m) => m.day.compareTo(cutoffKey) >= 0).toList();
+    _prayerMarks = kept;
+    if (kept.length != marks.length) await _savePrayerMarks();
+  }
+
+  Future<void> _savePrayerMarks() async {
+    await store.write(
+      StoreKeys.prayers,
+      jsonEncode(_prayerMarks.map((PrayerMark m) => m.toJson()).toList()),
+    );
+  }
+
+  bool isPrayedToday(PrayerKey prayer) {
+    if (!prayer.isPrayer) return false;
+    final String today = dayKey(cityDate);
+    return _prayerMarks
+        .any((PrayerMark m) => m.day == today && m.prayer == prayer);
+  }
+
+  /// ينفع يعلّم الوقفة دي؟ بس لو وقتها دخل. مفيش منع لصلاة فاتت.
+  bool canMarkPrayed(PrayerKey prayer) {
+    if (!prayer.isPrayer) return false;
+    final PrayerDay today = plan.today;
+    if (!today.has(prayer)) return false;
+    return !today.time(prayer).isAfter(now);
+  }
+
+  Future<void> togglePrayed(PrayerKey prayer) async {
+    if (!prayer.isPrayer) return;
+    final String today = dayKey(cityDate);
+    final bool marked = isPrayedToday(prayer);
+    if (!marked && !canMarkPrayed(prayer)) return;
+    if (marked) {
+      _prayerMarks = _prayerMarks
+          .where((PrayerMark m) => !(m.day == today && m.prayer == prayer))
+          .toList();
+    } else {
+      _prayerMarks = <PrayerMark>[
+        ..._prayerMarks,
+        PrayerMark(day: today, prayer: prayer, at: now.millisecondsSinceEpoch),
+      ];
+    }
+    await _savePrayerMarks();
     notifyListeners();
   }
 
