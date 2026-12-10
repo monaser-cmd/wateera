@@ -51,16 +51,6 @@ android {
         }
     }
 
-    // APK لكل معمارية بدل APK واحد فيه التلاتة: كل ملف بياخد مكتبة Flutter بتاعته بس.
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = false
-        }
-    }
-
     buildTypes {
         release {
             signingConfig = if (hasReleaseKeystore) {
