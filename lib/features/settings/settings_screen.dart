@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../data/cities.dart';
 import '../../data/models.dart';
+import '../../services/location.dart';
 import '../../services/prayer_notifications.dart';
 import '../../services/quiet_mode.dart';
 import '../../state/app_state.dart';
@@ -54,6 +55,8 @@ class SettingsScreen extends StatelessWidget {
                         ));
                   },
                 ),
+                const Divider(height: 1, color: Brand.border),
+                const UseMyLocationRow(),
                 const Divider(height: 1, color: Brand.border),
                 SettingsRow(
                   leading: const Icon(Icons.my_location_outlined),
@@ -210,6 +213,17 @@ class SettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       await context.read<AppState>().refreshNotificationStatus();
                     },
+                  ),
+                ),
+                const Divider(height: 1, color: Brand.border),
+                SettingsRow(
+                  leading: const Icon(Icons.lock_clock_outlined),
+                  title: s.nextPrayerTicker,
+                  subtitle: s.nextPrayerTickerBody,
+                  trailing: Switch(
+                    value: settings.nextPrayerTicker,
+                    onChanged: (bool value) => context.read<AppState>().patchSettings(
+                        (AppSettings current) => current.copyWith(nextPrayerTicker: value)),
                   ),
                 ),
                 const Divider(height: 1, color: Brand.border),
@@ -633,6 +647,50 @@ class _VersionLabelState extends State<_VersionLabel> {
     return Text(
       _label ?? kAppVersionFallback,
       style: Brand.body(size: 12.5, color: Brand.textMuted),
+    );
+  }
+}
+
+/// صف «استخدم موقعي»: بيقرا موقع الجهاز ويحوّله لمدينة. لو فشل، بيقول للمستخدم
+/// يختار بنفسه وبيسيبه على الإعدادات اللي كانت.
+class UseMyLocationRow extends StatefulWidget {
+  const UseMyLocationRow({super.key});
+
+  @override
+  State<UseMyLocationRow> createState() => _UseMyLocationRowState();
+}
+
+class _UseMyLocationRowState extends State<UseMyLocationRow> {
+  bool _busy = false;
+
+  Future<void> _locate() async {
+    final AppStrings s = StringsScope.of(context);
+    setState(() => _busy = true);
+    final LocationResult result = await context.read<AppState>().useDeviceLocation();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (result.outcome == LocationOutcome.resolved) return;
+    final String message = result.outcome == LocationOutcome.denied
+        ? s.locationDenied
+        : s.locationUnavailable;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = StringsScope.of(context);
+    return SettingsRow(
+      leading: const Icon(Icons.gps_fixed_outlined),
+      title: s.useMyLocation,
+      subtitle: s.useMyLocationBody,
+      onTap: _busy ? null : _locate,
+      trailing: _busy
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : null,
     );
   }
 }

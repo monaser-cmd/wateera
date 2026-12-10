@@ -35,6 +35,8 @@ class PrayerNotifications(
     companion object {
         const val CHANNEL = "wateera/notify"
         const val NOTIFICATION_CHANNEL_ID = "wateera_prayers"
+        const val TICKER_CHANNEL_ID = "wateera_ticker"
+        const val TICKER_NOTIFICATION_ID = 4202
         const val PREFS = "wateera_notifications"
         const val KEY_SCHEDULE = "schedule"
 
@@ -51,6 +53,62 @@ class PrayerNotifications(
                 setShowBadge(false)
             }
             manager.createNotificationChannel(channel)
+        }
+
+        /** قناة الإشعار الدائم: صامتة تمامًا، مفيش صوت ولا اهتزاز ولا badge. */
+        fun ensureTickerChannel(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            if (manager.getNotificationChannel(TICKER_CHANNEL_ID) != null) return
+            val channel = NotificationChannel(
+                TICKER_CHANNEL_ID,
+                "الصلاة الجاية",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "إشعار دائم صامت بالصلاة الجاية والوقت الباقي عليها"
+                setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+            }
+            manager.createNotificationChannel(channel)
+        }
+
+        fun showTicker(context: Context, title: String, atMs: Long) {
+            ensureTickerChannel(context)
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            val open = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            var flags = PendingIntent.FLAG_UPDATE_CURRENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags = flags or PendingIntent.FLAG_IMMUTABLE
+            }
+            val pending = PendingIntent.getActivity(context, 1, open, flags)
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, TICKER_CHANNEL_ID)
+            } else {
+                Notification.Builder(context)
+            }
+            builder
+                .setSmallIcon(R.drawable.ic_stat_wateera)
+                .setContentTitle(title)
+                .setContentText("باقي على الصلاة")
+                .setContentIntent(pending)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(true)
+                .setWhen(atMs)
+                .setUsesChronometer(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setChronometerCountDown(true)
+            }
+            manager.notify(TICKER_NOTIFICATION_ID, builder.build())
+        }
+
+        fun hideTicker(context: Context) {
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            manager.cancel(TICKER_NOTIFICATION_ID)
         }
 
         fun hasPermission(context: Context): Boolean {
@@ -165,6 +223,19 @@ class PrayerNotifications(
                     )
                 }
                 result.success(hasPermission(context))
+            }
+            "ticker" -> {
+                val enabled = call.argument<Boolean>("enabled") ?: false
+                if (!enabled) {
+                    hideTicker(context)
+                } else {
+                    showTicker(
+                        context,
+                        call.argument<String>("title") ?: "",
+                        (call.argument<Number>("atMs") ?: 0).toLong()
+                    )
+                }
+                result.success(null)
             }
             "schedule" -> {
                 val raw = call.argument<List<Map<String, Any?>>>("items") ?: emptyList()

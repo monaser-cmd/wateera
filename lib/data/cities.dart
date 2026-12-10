@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../core/l10n.dart';
 import 'models.dart';
 
@@ -64,3 +66,31 @@ City resolveCity(AppSettings settings) {
 }
 
 String cityLabel(City city, AppStrings s) => '${city.name(s)} · ${city.country(s)}';
+
+/// المسافة بالكيلومتر بين نقطتين (هافرساين).
+double distanceKm(double lat1, double lon1, double lat2, double lon2) {
+  const double earthKm = 6371.0;
+  const double deg = 0.017453292519943295;
+  final double dLat = (lat2 - lat1) * deg;
+  final double dLon = (lon2 - lon1) * deg;
+  final double a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(lat1 * deg) *
+          math.cos(lat2 * deg) *
+          math.sin(dLon / 2) *
+          math.sin(dLon / 2);
+  return 2 * earthKm * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+}
+
+/// أقرب مدينة معروفة لنقطة على الخريطة.
+City nearestCity(double latitude, double longitude) {
+  City best = kCities.first;
+  double bestKm = double.infinity;
+  for (final City city in kCities) {
+    final double km = distanceKm(latitude, longitude, city.latitude, city.longitude);
+    if (km < bestKm) {
+      bestKm = km;
+      best = city;
+    }
+  }
+  return best;
+}

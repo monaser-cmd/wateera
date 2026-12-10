@@ -10,6 +10,9 @@ import 'package:wateera/state/app_state.dart';
 class FakeNotifications implements PrayerNotificationService {
   List<PrayerAlarmItem> scheduled = <PrayerAlarmItem>[];
   int cancelCount = 0;
+  bool? tickerEnabled;
+  String? tickerTitle;
+  int? tickerAtMs;
 
   @override
   Future<NotificationStatus> status() async => NotificationStatus.granted;
@@ -26,6 +29,13 @@ class FakeNotifications implements PrayerNotificationService {
   @override
   Future<void> cancelAll() async {
     cancelCount++;
+  }
+
+  @override
+  Future<void> ticker({required String title, required int atMs, required bool enabled}) async {
+    tickerEnabled = enabled;
+    tickerTitle = title;
+    tickerAtMs = atMs;
   }
 }
 
@@ -78,5 +88,44 @@ void main() {
 
     final List<int> ids = notifications.scheduled.map((PrayerAlarmItem i) => i.id).toList();
     expect(ids.length, ids.toSet().length, reason: 'في id مكرر، يعني منبه بيمسح منبه');
+  });
+
+  test('الإشعار الدائم بيتدفع بوقت الصلاة الجاية لما المفتاح شغال', () async {
+    final FakeNotifications notifications = FakeNotifications();
+    final AppState app = AppState(
+      store: MemoryStore(<String, String>{
+        'wateera.settings.v1': jsonEncode(
+          const AppSettings(onboardingDone: true, nextPrayerTicker: true).toJson(),
+        ),
+      }),
+      clock: FixedClock(DateTime.utc(2026, 12, 10, 9, 30)),
+      notifications: notifications,
+      autoTick: false,
+    );
+    await app.init();
+
+    expect(notifications.tickerEnabled, isTrue);
+    expect(notifications.tickerTitle, isNotNull);
+    expect(
+      notifications.tickerAtMs,
+      app.plan.nextPrayer.cityTime.millisecondsSinceEpoch,
+    );
+  });
+
+  test('المفتاح المقفول بيبعت إلغاء للإشعار الدائم', () async {
+    final FakeNotifications notifications = FakeNotifications();
+    final AppState app = AppState(
+      store: MemoryStore(<String, String>{
+        'wateera.settings.v1': jsonEncode(
+          const AppSettings(onboardingDone: true, nextPrayerTicker: false).toJson(),
+        ),
+      }),
+      clock: FixedClock(DateTime.utc(2026, 12, 10, 9, 30)),
+      notifications: notifications,
+      autoTick: false,
+    );
+    await app.init();
+
+    expect(notifications.tickerEnabled, isFalse);
   });
 }

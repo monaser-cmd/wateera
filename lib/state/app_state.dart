@@ -13,6 +13,7 @@ import '../data/store.dart';
 import '../services/prayer_engine.dart';
 import '../services/backup.dart';
 import '../services/home_widget.dart';
+import '../services/location.dart';
 import '../services/prayer_notifications.dart';
 import '../services/quiet_mode.dart';
 import 'session_controller.dart';
@@ -25,12 +26,14 @@ class AppState extends ChangeNotifier {
     QuietModeService? quietMode,
     PrayerNotificationService? notifications,
     HomeWidgetService? homeWidget,
+    LocationService? location,
     BackupService? backup,
     bool autoTick = true,
   })  : _clock = clock ?? const SystemClock(),
         _quiet = quietMode ?? PlatformQuietModeService(),
         _notifications = notifications ?? PlatformPrayerNotificationService(),
         _homeWidget = homeWidget ?? const HomeWidgetService(),
+        _location = location ?? PlatformLocationService(),
         _backup = backup ?? const BackupService() {
     session = SessionController(app: this, autoTick: autoTick);
     _quiet.attachEndHandler(() {
@@ -47,6 +50,7 @@ class AppState extends ChangeNotifier {
   final QuietModeService _quiet;
   final PrayerNotificationService _notifications;
   final HomeWidgetService _homeWidget;
+  final LocationService _location;
   final BackupService _backup;
   String? _widgetSignature;
   Timer? _ticker;
@@ -78,6 +82,31 @@ class AppState extends ChangeNotifier {
 
   /// تطبيقات الجهاز اللي ليها أيقونة في اللانشر.
   Future<List<InstalledApp>> installedApps() => _quiet.listApps();
+
+  /// بياخد موقع الجهاز ويحوّله لمدينة. لو المسافة بعيدة عن كل مدينة معروفة
+  /// بنحفظ الإحداثيات نفسها كموقع مخصص، والمنطقة الزمنية بتاعة أقرب مدينة.
+  ///
+  /// لو الإذن مرفوض أو مفيش قراءة، الإعدادات ما بتتغيّرش خالص وبيرجع السبب
+  /// للواجهة تقول للمستخدم يختار المدينة بنفسه.
+  Future<LocationResult> useDeviceLocation() async {
+    final LocationResult result = await _location.current();
+    final LocationFix? fix = result.fix;
+    if (result.outcome != LocationOutcome.resolved || fix == null) return result;
+
+    final City nearest = nearestCity(fix.latitude, fix.longitude);
+    final double km = distanceKm(
+        fix.latitude, fix.longitude, nearest.latitude, nearest.longitude);
+    final bool tooFar = km > 150;
+
+    await patchSettings((AppSettings current) => current.copyWith(
+          cityId: nearest.id,
+          method: nearest.defaultMethod,
+          useCustomLocation: tooFar,
+          customLatitude: tooFar ? fix.latitude : null,
+          customLongitude: tooFar ? fix.longitude : null,
+        ));
+    return result;
+  }
   NotificationStatus get notificationStatus => _notificationStatus;
   bool get ready => _ready;
   PrayerMoment? get pendingPrayer => _pendingPrayer;
@@ -195,6 +224,7 @@ class AppState extends ChangeNotifier {
     _notificationStatus = await _notifications.status();
     _notificationDayKey = dayKey(cityDate);
     await syncPrayerNotifications();
+    _pushTicker();
     _pushHomeWidget();
     _ready = true;
     notifyListeners();
@@ -203,6 +233,7 @@ class AppState extends ChangeNotifier {
   void tick() {
     _detectPrayerArrival();
     _pushHomeWidget();
+    _pushTicker();
     final String today = dayKey(cityDate);
     if (_notificationDayKey != null && _notificationDayKey != today) {
       _notificationDayKey = today;
@@ -501,6 +532,36 @@ class AppState extends ChangeNotifier {
   }
 
   /// بيضبط منبهات الصلاة لباقي النهارده وبكرة كلهم.
+  String? _tickerSignature;
+  bool _tickerSent = false;
+
+  /// إشعار دائم صامت بالصلاة الجاية. بيتحدّث بس لما الصلاة أو وقتها يتغيّروا.
+  Future<void> _pushTicker() async {
+    if (!_settings.nextPrayerTicker) {
+      // أول مرة بنبعت إلغاء على طول، عشان لو فيه إشعار قديم من تشغيل سابق
+      // يختفي. بعد كده بنبعت بس لو كان فيه إشعار شغال.
+      if (_tickerSignature == null && _tickerSent) return;
+      _tickerSignature = null;
+      _tickerSent = true;
+      await _notifications.ticker(title: '', atMs: 0, enabled: false);
+      return;
+    }
+    final DayPlan dayPlan = plan;
+    final PrayerMoment next = dayPlan.nextPrayer;
+    final bool arabic = _settings.arabic;
+    final String name = arabic ? _namesAr[next.prayer]! : _namesEn[next.prayer]!;
+    final String time = clockTime(next.cityTime, eastern: _settings.easternDigits);
+    final String signature = '$name|$time|${next.cityTime.millisecondsSinceEpoch}|$arabic';
+    if (signature == _tickerSignature) return;
+    _tickerSignature = signature;
+    _tickerSent = true;
+    await _notifications.ticker(
+      title: arabic ? '$name · $time' : '$name · $time',
+      atMs: next.cityTime.millisecondsSinceEpoch,
+      enabled: true,
+    );
+  }
+
   /// لو الإشعارات مقفولة، بيلغي أي منبه قديم.
   Future<void> syncPrayerNotifications() async {
     if (!_settings.prayerNotifications) {

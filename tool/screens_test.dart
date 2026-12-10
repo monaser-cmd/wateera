@@ -169,6 +169,28 @@ void main() {
     await shoot(tester, '07_settings');
   });
 
+  testWidgets('settings location', (WidgetTester tester) async {
+    await boot(tester, settings: const AppSettings(onboardingDone: true));
+    await tester.tap(find.text('الإعدادات').last);
+    await shoot(tester, '14_settings_location');
+  });
+
+  testWidgets('settings ticker', (WidgetTester tester) async {
+    await boot(
+      tester,
+      settings: const AppSettings(
+        onboardingDone: true,
+        prayerNotifications: true,
+        nextPrayerTicker: true,
+      ),
+    );
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('الصلاة الجاية على شاشة القفل'), 300);
+    await tester.pumpAndSettle();
+    await shoot(tester, '13_settings_ticker');
+  });
+
   testWidgets('blocked apps', (WidgetTester tester) async {
     await boot(tester, settings: const AppSettings(onboardingDone: true, quietModeEnabled: true));
     await tester.tap(find.text('التطبيقات').last);

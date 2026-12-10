@@ -51,6 +51,14 @@ abstract class PrayerNotificationService {
   Future<bool> requestPermission();
   Future<int> schedule(List<PrayerAlarmItem> items);
   Future<void> cancelAll();
+
+  /// إشعار دائم صامت بالصلاة الجاية. [atMs] هو وقت الصلاة نفسه،
+  /// والطرف الأصلي بيستخدمه كعدّاد بيتحرك من النظام.
+  Future<void> ticker({
+    required String title,
+    required int atMs,
+    required bool enabled,
+  }) async {}
 }
 
 class PlatformPrayerNotificationService implements PrayerNotificationService {
@@ -111,6 +119,26 @@ class PlatformPrayerNotificationService implements PrayerNotificationService {
       return 0;
     } on PlatformException {
       return 0;
+    }
+  }
+
+  @override
+  Future<void> ticker({
+    required String title,
+    required int atMs,
+    required bool enabled,
+  }) async {
+    if (!_supported) return;
+    try {
+      await _channel.invokeMethod<void>('ticker', <String, Object>{
+        'title': title,
+        'atMs': atMs,
+        'enabled': enabled,
+      });
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
     }
   }
 

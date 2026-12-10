@@ -157,6 +157,7 @@ class AppSettings {
     this.onboardingDone = false,
     this.hijriOffsetDays = 0,
     this.plusUnlocked = false,
+    this.nextPrayerTicker = false,
   });
 
   final String cityId;
@@ -191,6 +192,9 @@ class AppSettings {
   final int hijriOffsetDays;
   final bool plusUnlocked;
 
+  /// إشعار دائم صامت بالصلاة الجاية والوقت الباقي عليها.
+  final bool nextPrayerTicker;
+
   int adjustmentFor(PrayerKey key) => adjustments[key.storageKey] ?? 0;
 
   AppSettings copyWith({
@@ -208,6 +212,7 @@ class AppSettings {
     bool? easternDigits,
     bool? quietModeEnabled,
     bool? prayerNotifications,
+    bool? nextPrayerTicker,
     List<String>? blockedPackages,
     bool? adhanWarning,
     String? travelCityId,
@@ -233,6 +238,7 @@ class AppSettings {
       easternDigits: easternDigits ?? this.easternDigits,
       quietModeEnabled: quietModeEnabled ?? this.quietModeEnabled,
       prayerNotifications: prayerNotifications ?? this.prayerNotifications,
+      nextPrayerTicker: nextPrayerTicker ?? this.nextPrayerTicker,
       blockedPackages: blockedPackages ?? this.blockedPackages,
       adhanWarning: adhanWarning ?? this.adhanWarning,
       travelCityId: travelCityId ?? this.travelCityId,
@@ -260,6 +266,7 @@ class AppSettings {
         'easternDigits': easternDigits,
         'quietModeEnabled': quietModeEnabled,
         'prayerNotifications': prayerNotifications,
+        'nextPrayerTicker': nextPrayerTicker,
         'blockedPackages': blockedPackages,
         'adhanWarning': adhanWarning,
         'travelCityId': travelCityId,
@@ -307,6 +314,7 @@ class AppSettings {
       easternDigits: json['easternDigits'] as bool? ?? false,
       quietModeEnabled: json['quietModeEnabled'] as bool? ?? false,
       prayerNotifications: json['prayerNotifications'] as bool? ?? false,
+      nextPrayerTicker: json['nextPrayerTicker'] as bool? ?? false,
       adhanWarning: json['adhanWarning'] as bool? ?? true,
       travelCityId: json['travelCityId'] as String?,
       travelUntil: json['travelUntil'] as String?,

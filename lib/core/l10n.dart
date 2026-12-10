@@ -81,6 +81,10 @@ class AppStrings {
   String get focusFor => _t('هتركّز لمدة', 'Focus for');
   String get focusWord => _t('تركيز', 'of focus');
   String get sessionRunningCard => _t('جلسة شغالة', 'Session running');
+  String get nextPrayerTicker => _t('الصلاة الجاية على شاشة القفل', 'Next prayer on the lock screen');
+  String get nextPrayerTickerBody => _t(
+      'إشعار دائم صامت بالصلاة الجاية والوقت الباقي عليها. من غير صوت.',
+      'A silent ongoing notification with the next prayer and the time left. No sound.');
   String get prayerLogTitle => _t('وقفاتك النهارده', 'Your pauses today');
   String get prayerLogHint =>
       _t('علّم الوقفة لما تصلّي. من غير عدّاد ومن غير لوم.', 'Mark a pause once you pray it. No counters, no guilt.');
@@ -139,6 +143,13 @@ class AppStrings {
   // الإعدادات
   String get settings => _t('الإعدادات', 'Settings');
   String get location => _t('الموقع', 'Location');
+  String get useMyLocation => _t('استخدم موقعي', 'Use my location');
+  String get useMyLocationBody => _t('بيجيب مدينتك من موقع الجهاز. لو مفيش إذن، اختارها بنفسك.',
+      'Finds your city from the device location. If permission is off, pick it yourself.');
+  String get locationDenied =>
+      _t('مفيش إذن موقع. اختار المدينة بنفسك.', 'No location permission. Pick your city yourself.');
+  String get locationUnavailable => _t('مش عارفين نجيب موقعك دلوقتي. اختار المدينة بنفسك.',
+      "Couldn't read your location now. Pick your city yourself.");
   String get city => _t('المدينة', 'City');
   String get customLocation => _t('إحداثيات يدوية', 'Manual coordinates');
   String get latitude => _t('خط العرض', 'Latitude');

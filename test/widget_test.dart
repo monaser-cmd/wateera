@@ -130,10 +130,30 @@ void main() {
     expect(find.text('عن التطبيق'), findsWidgets);
   });
 
+  testWidgets('زر «استخدم موقعي» موجود ولو فشل بيقول للمستخدم يختار بنفسه',
+      (WidgetTester tester) async {
+    final AppState app = await pumpApp(tester);
+
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('استخدم موقعي'), findsOneWidget);
+
+    await tester.tap(find.text('استخدم موقعي'));
+    await tester.pumpAndSettle();
+
+    // مفيش قناة أصلية في الاختبار، فبنرجع «مش مدعوم» من غير ما نغيّر أي إعداد.
+    expect(find.text('مش عارفين نجيب موقعك دلوقتي. اختار المدينة بنفسك.'), findsOneWidget);
+    expect(app.settings.cityId, 'alexandria');
+    expect(app.settings.useCustomLocation, isFalse);
+  });
+
   testWidgets('شاشة التطبيقات الممنوعة بتعرض تطبيقات الجهاز وبتتحفظ', (WidgetTester tester) async {
     final AppState app = await pumpApp(tester);
 
     await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('التطبيقات الممنوعة'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('التطبيقات الممنوعة'));
     await tester.pumpAndSettle();
