@@ -114,6 +114,7 @@ class AppStrings {
   // المواقيت
   String get prayerTimes => _t('مواقيت النهارده', 'Today\'s times');
   String get prayerTimesDetails => _t('تفاصيل المواقيت', 'Times details');
+  String get prayerSection => _t('الصلاة', 'Prayer');
   String get fajr => _t('الفجر', 'Fajr');
   String get sunrise => _t('الشروق', 'Sunrise');
   String get dhuhr => _t('الظهر', 'Dhuhr');

@@ -249,7 +249,16 @@ class _NotificationPageState extends State<_NotificationPage> {
 
   Future<void> _ask() async {
     setState(() => _busy = true);
-    final bool granted = await context.read<AppState>().requestNotificationPermission();
+    final AppState app = context.read<AppState>();
+    final bool granted = await app.requestNotificationPermission();
+    if (!mounted) return;
+    if (granted) {
+      // الإذن لوحده مش إشعارات: بنفعّل إشعارات الصلاة كمان، وإلا المستخدم
+      // بيدّي إذن وبيستنى إشعار مش جاي.
+      await app.patchSettings(
+          (AppSettings current) => current.copyWith(prayerNotifications: true));
+      await app.syncPrayerNotifications();
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;

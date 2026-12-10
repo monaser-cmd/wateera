@@ -133,7 +133,7 @@ flutter build appbundle --release  # AAB للنشر على جوجل بلاي
 - **الأذونات**: مفيش أي إذن مطلوب لحد دلوقتي. (الهدوء لما يتكتب الجزء الأصلي بتاعه هيحتاج `PACKAGE_USAGE_STATS`، والإشعارات هتحتاج `POST_NOTIFICATIONS` على أندرويد 13+.)
 - **التوقيع**: بيتقرا من `android/key.properties` لو موجود (انسخ `android/key.properties.example` واملا القيم). لو مش موجود، البيلد بيتوقّع بمفتاح الديباج عشان `flutter run --release` يشتغل محليًا — **لازم** تعمل keystore خاص قبل أي نشر على المتجر.
 - **Gradle**: `-Xmx4G` بدل 8G، عشان البناء يشتغل على أجهزة الذاكرة فيها متوسطة من غير OOM.
-- **نسخة البناء**: من `pubspec.yaml` (`version: 1.6.14+20` → versionName 1.6.14 وversionCode 20).
+- **نسخة البناء**: من `pubspec.yaml` (`version: 1.6.15+21` → versionName 1.6.15 وversionCode 21).
 
 ### حماية من الوقوع (Crash safety)
 
@@ -266,6 +266,8 @@ flutter build appbundle --release  # AAB للنشر على جوجل بلاي
 - **اختبارات جديدة**: `test/blocked_apps_test.dart` (٤)، `test/backup_restore_test.dart` (٢)، `test/onboarding_notifications_test.dart` (٢)، `test/l10n_test.dart` (٣).
 - **كود ميت اتشال**: `plusUnlocked` و٨ aliases قديمة في `Brand`.
 - **تصحيح مهم من الـCI**: مفيش `splits { abi { } }` في `build.gradle.kts` — التقسيم من أمر البيلد `--split-per-abi` بس، لأن بلجن Flutter بيحط `ndk.abiFilters` بنفسه والاتنين بيتعارضوا.
+- **إصلاح عيب**: صفحة التهيئة بعد ما الإذن يتقبل بقت تفعّل إشعارات الصلاة كمان — قبل كده المستخدم كان بيدّي إذن ويشوف «الإشعارات شغالة» ومفيش إشعار بيوصل.
+- **قايمة العيوب المفتوحة**: `docs/superpowers/specs/2026-12-10-defect-list.md`.
 
 ## v6o — تصغير الـAPK (F8)
 

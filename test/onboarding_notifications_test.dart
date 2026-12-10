@@ -49,6 +49,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('الإشعارات شغالة'), findsOneWidget);
+    // الإذن لوحده مش كفاية: لازم إشعارات الصلاة تبقى مفعّلة، وإلا المستخدم
+    // بيدّي إذن وبيستنى إشعار مش جاي.
+    expect(app.settings.prayerNotifications, isTrue);
     expect(app.settings.onboardingDone, isFalse);
 
     await tester.tap(find.text('ابدأ'));

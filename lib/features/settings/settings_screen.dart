@@ -140,7 +140,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          SectionTitle(s.prayerTimes),
+          SectionTitle(s.prayerSection),
           WateeraCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: SettingsRow(
