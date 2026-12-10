@@ -76,7 +76,6 @@ class _BlockedAppsScreenState extends State<BlockedAppsScreen> {
             .toList(growable: false);
 
     final Widget content = SafeArea(
-        top: false,
         child: _loading
             ? const Center(child: CircularProgressIndicator(color: Brand.accent))
             : Column(

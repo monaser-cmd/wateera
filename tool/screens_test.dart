@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wateera/app.dart';
 import 'package:wateera/core/clock.dart';
+import 'package:wateera/core/l10n.dart';
 import 'package:wateera/data/models.dart';
 import 'package:wateera/data/store.dart';
 import 'package:wateera/services/prayer_engine.dart';
@@ -274,6 +275,20 @@ void main() {
     await tester.scrollUntilVisible(find.text('الصلاة الجاية على شاشة القفل'), 300);
     await tester.pumpAndSettle();
     await shoot(tester, '13_settings_ticker');
+  });
+
+  testWidgets('blocked apps with status bar', (WidgetTester tester) async {
+    await boot(tester, settings: const AppSettings(onboardingDone: true));
+    // شريط حالة ٤٤ نقطة منطقية: المحتوى لازم يبدأ تحته.
+    tester.view.padding = const FakeViewPadding(top: 44 * 3, bottom: 34 * 3);
+    tester.view.viewPadding = const FakeViewPadding(top: 44 * 3, bottom: 34 * 3);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await tester.pumpAndSettle();
+    final String navApps = StringsScope.of(tester.element(find.byType(Scaffold).first)).navApps;
+    await tester.tap(find.text(navApps));
+    await tester.pumpAndSettle();
+    await shoot(tester, '21_apps_status_bar');
   });
 
   testWidgets('blocked apps', (WidgetTester tester) async {

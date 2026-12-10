@@ -42,14 +42,19 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       backgroundColor: Brand.background,
       body: GlowBackdrop(
-        child: IndexedStack(
-        index: _index,
-        children: <Widget>[
-          TodayScreen(onOpenApps: () => setState(() => _index = 1)),
-          const BlockedAppsScreen(embedded: true),
-          const LogScreen(),
-          const SettingsScreen(),
-        ],
+        // الحافة العلوية بتتحجز هنا مرة واحدة لكل التابات: الشريط بيغطي
+        // أول سطر لو التاب بدأ من y=0 (زي شاشة التطبيقات).
+        child: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: _index,
+            children: <Widget>[
+              TodayScreen(onOpenApps: () => setState(() => _index = 1)),
+              const BlockedAppsScreen(embedded: true),
+              const LogScreen(),
+              const SettingsScreen(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: Container(
