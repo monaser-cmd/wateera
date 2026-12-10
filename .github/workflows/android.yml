@@ -59,19 +59,25 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
-      - name: Upload APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: wateera-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: wateera-release-apks
+          path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
 
-      - name: Publish APK to release
+      - name: Publish arm64-v8a APK to release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk "Wateera-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "Wateera-${GITHUB_REF_NAME}.apk" \
-            --title "Wateera ${GITHUB_REF_NAME}" \
+          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if [ ! -f "$APK" ]; then
+            echo "::error::$APK not found. Build outputs were:"
+            ls -l build/app/outputs/flutter-apk/
+            exit 1
+          fi
+          cp "$APK" "Wateera-${GITHUB_REF_NAME}-arm64-v8a.apk"
+          gh release create "$GITHUB_REF_NAME" "Wateera-${GITHUB_REF_NAME}-arm64-v8a.apk" \
+            --title "Wateera ${GITHUB_REF_NAME} (arm64-v8a)" \
             --generate-notes

@@ -62,13 +62,14 @@ class Brand {
   static const Duration motion = Duration(milliseconds: 260);
   static const Curve motionCurve = Curves.easeOutCubic;
 
-  // Almarai اتضاف كخط عربي حديث، بس بيطلع مربعات في بيئة البناء دي،
-  // فبنستخدم الخطين المتحقق منهم. الشكل الحديث جاي من الأوزان والمقاسات.
+  // الخطين المتحقق منهم بس. Almarai اتشال: بيطلع مربعات في بيئة البناء دي
+  // وكان بيحمّل ٤٥٠ كيلو في الـAPK من غير ما يستخدم. الشكل الحديث جاي من
+  // الأوزان والمقاسات والمسافات.
   static const String fontHeading = 'NotoKufiArabic';
   static const String fontBody = 'IBMPlexSansArabic';
   static const String fontNumbers = 'Inter';
 
-  /// عناوين: Almarai بوزن ثقيل، حروف متقاربة.
+  /// عناوين: Noto Kufi Arabic بوزن ثقيل، حروف متقاربة.
   static TextStyle heading({
     double size = 24,
     double weight = 700,
@@ -87,7 +88,7 @@ class Brand {
     );
   }
 
-  /// نصوص: Almarai عادي.
+  /// نصوص: IBM Plex Sans Arabic عادي.
   static TextStyle body({
     double size = 15,
     FontWeight weight = FontWeight.w400,
@@ -263,3 +264,7 @@ ThemeData buildWateeraTheme() {
     ),
   );
 }
+
+/// الخط الكبير بيحتاج مساحة أكبر: الأشرطة اللي بتتقسم بالتساوي بتقصّ النص.
+bool isLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) > 1.3;

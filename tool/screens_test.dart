@@ -189,6 +189,13 @@ void main() {
     await shoot(tester, '07_settings');
   });
 
+  testWidgets('today big text', (WidgetTester tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await boot(tester, settings: const AppSettings(onboardingDone: true));
+    await shoot(tester, '17_today_big_text');
+  });
+
   testWidgets('session task', (WidgetTester tester) async {
     final AppState app = await boot(tester, settings: const AppSettings(onboardingDone: true));
     await app.addTask('مراجعة الفصل التالت', app.plan.activeSegment.start);

@@ -176,9 +176,8 @@ class _RunningView extends StatelessWidget {
             cornerRadius: 130,
             minOpacity: paused ? 0.06 : 0.10,
             maxOpacity: paused ? 0.06 : 0.26,
-            child: SizedBox(
-            width: 250,
-            height: 250,
+            child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 250, minHeight: 250),
             child: CustomPaint(
               painter: _RingPainter(progress: session.progress, paused: paused),
               child: Center(

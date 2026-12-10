@@ -52,6 +52,7 @@ class _LogScreenState extends State<LogScreen> {
             children: <Widget>[
               IconButton(
                 onPressed: () => _shift(-1, year, month),
+                tooltip: s.previousMonth,
                 icon: const Icon(Icons.arrow_back_ios_new, size: 16),
                 color: Brand.textMuted,
               ),
@@ -64,6 +65,7 @@ class _LogScreenState extends State<LogScreen> {
               ),
               IconButton(
                 onPressed: () => _shift(1, year, month),
+                tooltip: s.nextMonth,
                 icon: const Icon(Icons.arrow_forward_ios, size: 16),
                 color: Brand.textMuted,
               ),

@@ -111,6 +111,10 @@ class AppStrings {
   String get isha => _t('العشاء', 'Isha');
   String get qibla => _t('القبلة', 'Qibla');
   String get qiblaHint => _t('درجة من الشمال', 'degrees from north');
+  String get decreaseValue => _t('قلّل', 'Decrease');
+  String get increaseValue => _t('زوّد', 'Increase');
+  String get previousMonth => _t('الشهر اللي فات', 'Previous month');
+  String get nextMonth => _t('الشهر اللي جاي', 'Next month');
   String get focusOnTask => _t('جلسة على المهمة دي', 'Focus on this task');
   String get workingOn => _t('بتشتغل على', 'Working on');
   String get qiblaNoCompass => _t('مفيش بوصلة في الجهاز. الرقم فوق كفاية.',

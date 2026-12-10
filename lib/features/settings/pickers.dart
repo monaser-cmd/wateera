@@ -244,6 +244,7 @@ class _Stepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings strings = StringsScope.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Brand.background,
@@ -255,6 +256,7 @@ class _Stepper extends StatelessWidget {
         children: <Widget>[
           IconButton(
             onPressed: () => onChanged((value - 1).clamp(-30, 30)),
+            tooltip: strings.decreaseValue,
             icon: const Icon(Icons.remove, size: 18),
             color: Brand.accent,
             visualDensity: VisualDensity.compact,
@@ -269,6 +271,7 @@ class _Stepper extends StatelessWidget {
           ),
           IconButton(
             onPressed: () => onChanged((value + 1).clamp(-30, 30)),
+            tooltip: strings.increaseValue,
             icon: const Icon(Icons.add, size: 18),
             color: Brand.accent,
             visualDensity: VisualDensity.compact,

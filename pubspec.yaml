@@ -1,7 +1,7 @@
 name: wateera
 description: "وتيرة — مواقيت وتركيز. تطبيق اليوم المبني على أوقات الصلاة."
 publish_to: 'none'
-version: 1.6.11+17
+version: 1.6.13+19
 
 environment:
   sdk: ^3.14.2
@@ -28,8 +28,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/
   fonts:
     - family: NotoKufiArabic
       fonts:
@@ -43,14 +41,6 @@ flutter:
         - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
-          weight: 700
-    - family: Almarai
-      fonts:
-        - asset: assets/fonts/Almarai-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Almarai-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Almarai-Bold.ttf
           weight: 700
     - family: Inter
       fonts:

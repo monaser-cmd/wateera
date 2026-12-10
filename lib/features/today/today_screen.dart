@@ -160,12 +160,17 @@ class PrayerRingCard extends StatelessWidget {
       radius: 52,
       minOpacity: 0.14,
       maxOpacity: 0.32,
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        label: '${strings.nextPrayer}: ${next.prayer.label(strings)} '
+            '${clockTime(next.cityTime, eastern: app.easternDigits, s: strings)}',
+        hint: strings.prayerTimes,
+        child: GestureDetector(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const PrayerTimesScreen()),
         ),
-        child: SizedBox(
-          height: 268,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 268),
           child: CustomPaint(
             painter: _PrayerRingPainter(progress: progress),
             child: Center(
@@ -218,6 +223,7 @@ class PrayerRingCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
@@ -280,84 +286,91 @@ class PrayerChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PrayerKey next = plan.nextPrayer.prayer;
+    final bool large = isLargeText(context);
+    final List<Widget> chips = <Widget>[
+      for (final PrayerKey key in prayerOrder) _chip(context, key, next),
+    ];
+    if (large) {
+      // مع الخط الكبير الأشرطة المتساوية بتقصّ الوقت، فبنخليها تتزحلق أفقيًا.
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final Widget chip in chips)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: SizedBox(width: 88, child: chip),
+              ),
+          ],
+        ),
+      );
+    }
     return Row(
       children: <Widget>[
-        for (final PrayerKey key in prayerOrder)
+        for (final Widget chip in chips)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PrayerTimesScreen(),
-                  ),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: key == next ? Brand.accentTint : Brand.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: key == next ? Brand.accent : Brand.border,
-                    ),
-                    boxShadow: key == next
-                        ? Brand.glowShadow(blur: 18, opacity: 0.35)
-                        : null,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      Icon(
-                        key == PrayerKey.sunrise
-                            ? Icons.wb_twilight
-                            : (key == next
-                                  ? Icons.brightness_1
-                                  : Icons.circle_outlined),
-                        size: key == PrayerKey.sunrise ? 14 : 8,
-                        color: key == next ? Brand.accent : Brand.textMuted,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        key.label(strings),
-                        style: Brand.body(
-                          size: 11,
-                          weight: key == next
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: key == next
-                              ? Brand.textPrimary
-                              : Brand.textMuted,
-                        ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        plan.formattedTime(
-                          key,
-                          eastern: eastern,
-                          strings: strings,
-                        ),
-                        style: Brand.numbers(
-                          size: 11,
-                          weight: key == next
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: key == next ? Brand.accent : Brand.textMuted,
-                        ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              child: chip,
             ),
           ),
       ],
+    );
+  }
+
+  Widget _chip(BuildContext context, PrayerKey key, PrayerKey next) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PrayerTimesScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        decoration: BoxDecoration(
+          color: key == next ? Brand.accentTint : Brand.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: key == next ? Brand.accent : Brand.border,
+          ),
+          boxShadow: key == next
+              ? Brand.glowShadow(blur: 18, opacity: 0.35)
+              : null,
+        ),
+        child: Column(
+          children: <Widget>[
+            Icon(
+              key == PrayerKey.sunrise
+                  ? Icons.wb_twilight
+                  : (key == next ? Icons.brightness_1 : Icons.circle_outlined),
+              size: key == PrayerKey.sunrise ? 14 : 8,
+              color: key == next ? Brand.accent : Brand.textMuted,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              key.label(strings),
+              style: Brand.body(
+                size: 11,
+                weight: key == next ? FontWeight.w700 : FontWeight.w400,
+                color: key == next ? Brand.textPrimary : Brand.textMuted,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+            ),
+            const SizedBox(height: 3),
+            Text(
+              plan.formattedTime(key, eastern: eastern, strings: strings),
+              style: Brand.numbers(
+                size: 11,
+                weight: key == next ? FontWeight.w700 : FontWeight.w500,
+                color: key == next ? Brand.accent : Brand.textMuted,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -388,12 +401,14 @@ class PrayerLogCard extends StatelessWidget {
             style: Brand.body(size: 11.5, color: Brand.textMuted),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: <Widget>[
-              for (final PrayerKey prayer in prayers)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
+          if (isLargeText(context))
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                for (final PrayerKey prayer in prayers)
+                  SizedBox(
+                    width: 96,
                     child: _PrayerMarkPill(
                       key: ValueKey<String>('prayer-mark-${prayer.name}'),
                       app: app,
@@ -401,9 +416,25 @@ class PrayerLogCard extends StatelessWidget {
                       prayer: prayer,
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            )
+          else
+            Row(
+              children: <Widget>[
+                for (final PrayerKey prayer in prayers)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: _PrayerMarkPill(
+                        key: ValueKey<String>('prayer-mark-${prayer.name}'),
+                        app: app,
+                        strings: strings,
+                        prayer: prayer,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
     );
@@ -755,6 +786,7 @@ class SegmentCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Expanded(
                 child: Text(
@@ -764,10 +796,13 @@ class SegmentCard extends StatelessWidget {
                   style: Brand.heading(size: 18, weight: 600),
                 ),
               ),
-              Tag(
-                durationPhrase(segment.endAt.difference(plan.now), strings),
-                color: Brand.background,
-                textColor: Brand.textMuted,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Tag(
+                  durationPhrase(segment.endAt.difference(plan.now), strings),
+                  color: Brand.background,
+                  textColor: Brand.textMuted,
+                ),
               ),
             ],
           ),

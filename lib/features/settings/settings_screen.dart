@@ -379,12 +379,14 @@ class SettingsScreen extends StatelessWidget {
                         IconButton(
                           onPressed: () => context.read<AppState>().patchSettings((AppSettings c) =>
                               c.copyWith(prayerLockMinutes: (c.prayerLockMinutes - 1).clamp(5, 10))),
+                          tooltip: s.decreaseValue,
                           icon: const Icon(Icons.remove_circle_outline, size: 20),
                           color: Brand.textMuted,
                         ),
                         IconButton(
                           onPressed: () => context.read<AppState>().patchSettings((AppSettings c) =>
                               c.copyWith(prayerLockMinutes: (c.prayerLockMinutes + 1).clamp(5, 10))),
+                          tooltip: s.increaseValue,
                           icon: const Icon(Icons.add_circle_outline, size: 20),
                           color: Brand.textMuted,
                         ),
