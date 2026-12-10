@@ -227,6 +227,7 @@ class AppState extends ChangeNotifier {
         _tasks = <DayTask>[];
       }
     }
+    await session.restoreRunning();
     await _carryUnfinishedTasks();
     await _loadPrayerMarks();
     _lastAnnouncedInstant = now;

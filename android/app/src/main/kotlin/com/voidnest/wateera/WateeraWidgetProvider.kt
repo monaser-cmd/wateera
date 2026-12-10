@@ -22,6 +22,7 @@ class WateeraWidgetProvider : AppWidgetProvider() {
         const val KEY_TIME = "time"
         const val KEY_REMAINING = "remaining"
         const val KEY_REMAINING_MS = "remaining_ms"
+        const val KEY_END_AT_MS = "end_at_ms"
         const val KEY_SESSIONS = "sessions"
 
         fun store(
@@ -38,6 +39,12 @@ class WateeraWidgetProvider : AppWidgetProvider() {
                 .putString(KEY_TIME, time)
                 .putString(KEY_REMAINING, remaining)
                 .putLong(KEY_REMAINING_MS, remainingMs)
+                // وقت مطلق على ساعة الحيط: elapsedRealtime بيرجع صفر بعد إعادة
+                // تشغيل الجهاز، فمينفعش نبني عليه.
+                .putLong(
+                    KEY_END_AT_MS,
+                    if (remainingMs >= 0L) System.currentTimeMillis() + remainingMs else -1L
+                )
                 .putString(KEY_SESSIONS, sessions)
                 .apply()
         }
@@ -65,7 +72,12 @@ class WateeraWidgetProvider : AppWidgetProvider() {
                 prefs.getString(KEY_TIME, "--:--") ?: "--:--"
             )
             // Chronometer بيعد بنفسه من غير ما التطبيق يشتغل، فمبيتجمدش.
-            val remainingMs = prefs.getLong(KEY_REMAINING_MS, -1L)
+            val endAtMs = prefs.getLong(KEY_END_AT_MS, -1L)
+            val remainingMs = if (endAtMs > 0L) {
+                (endAtMs - System.currentTimeMillis()).coerceAtLeast(0L)
+            } else {
+                prefs.getLong(KEY_REMAINING_MS, -1L)
+            }
             if (remainingMs >= 0L) {
                 views.setChronometer(
                     R.id.widget_remaining,

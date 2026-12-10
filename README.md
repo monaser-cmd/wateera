@@ -133,7 +133,7 @@ flutter build appbundle --release  # AAB للنشر على جوجل بلاي
 - **الأذونات**: مفيش أي إذن مطلوب لحد دلوقتي. (الهدوء لما يتكتب الجزء الأصلي بتاعه هيحتاج `PACKAGE_USAGE_STATS`، والإشعارات هتحتاج `POST_NOTIFICATIONS` على أندرويد 13+.)
 - **التوقيع**: بيتقرا من `android/key.properties` لو موجود (انسخ `android/key.properties.example` واملا القيم). لو مش موجود، البيلد بيتوقّع بمفتاح الديباج عشان `flutter run --release` يشتغل محليًا — **لازم** تعمل keystore خاص قبل أي نشر على المتجر.
 - **Gradle**: `-Xmx4G` بدل 8G، عشان البناء يشتغل على أجهزة الذاكرة فيها متوسطة من غير OOM.
-- **نسخة البناء**: من `pubspec.yaml` (`version: 1.6.15+21` → versionName 1.6.15 وversionCode 21).
+- **نسخة البناء**: من `pubspec.yaml` (`version: 1.6.20+26` → versionName 1.6.20 وversionCode 26).
 
 ### حماية من الوقوع (Crash safety)
 

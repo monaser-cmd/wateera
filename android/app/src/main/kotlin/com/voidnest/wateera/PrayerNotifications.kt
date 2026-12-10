@@ -36,6 +36,11 @@ class PrayerNotifications(
         const val CHANNEL = "wateera/notify"
         const val NOTIFICATION_CHANNEL_ID = "wateera_prayers"
         const val TICKER_CHANNEL_ID = "wateera_ticker"
+
+        /** حالة الإشعار الدائم، عشان ترجع بعد إعادة تشغيل الجهاز. */
+        private const val TICKER_PREFS = "wateera_ticker"
+        private const val KEY_TICKER_TITLE = "title"
+        private const val KEY_TICKER_AT = "at"
         const val TICKER_NOTIFICATION_ID = 4202
         const val PREFS = "wateera_notifications"
         const val KEY_SCHEDULE = "schedule"
@@ -103,12 +108,37 @@ class PrayerNotifications(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 builder.setChronometerCountDown(true)
             }
+            context.getSharedPreferences(TICKER_PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_TICKER_TITLE, title)
+                .putLong(KEY_TICKER_AT, atMs)
+                .apply()
             manager.notify(TICKER_NOTIFICATION_ID, builder.build())
         }
 
         fun hideTicker(context: Context) {
+            context.getSharedPreferences(TICKER_PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             manager.cancel(TICKER_NOTIFICATION_ID)
+        }
+
+        /**
+         * بعد إعادة تشغيل الجهاز أو تحديث التطبيق، الإشعار الدائم بيرجع من
+         * الحالة المحفوظة — بدونه المستخدم بيفقد العداد لحد ما يفتح التطبيق.
+         */
+        fun restoreTicker(context: Context) {
+            val prefs = context.getSharedPreferences(TICKER_PREFS, Context.MODE_PRIVATE)
+            val title = prefs.getString(KEY_TICKER_TITLE, null)
+            val atMs = prefs.getLong(KEY_TICKER_AT, 0L)
+            if (title.isNullOrEmpty() || atMs <= System.currentTimeMillis()) {
+                hideTicker(context)
+                return
+            }
+            if (!hasPermission(context)) return
+            showTicker(context, title, atMs)
         }
 
         fun hasPermission(context: Context): Boolean {

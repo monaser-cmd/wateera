@@ -292,10 +292,11 @@ class _QiblaCompassState extends State<QiblaCompass> {
     super.initState();
     final CompassService service = context.read<AppState>().compass;
     _service = service;
+    final City city = context.read<AppState>().plan.city;
     service.start((CompassReading reading) {
       if (!mounted) return;
       setState(() => _reading = reading);
-    }).then((CompassStatus status) {
+    }, latitude: city.latitude, longitude: city.longitude).then((CompassStatus status) {
       if (!mounted) return;
       if (status != CompassStatus.ready) setState(() => _unsupported = true);
     });

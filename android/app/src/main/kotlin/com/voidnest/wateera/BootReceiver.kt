@@ -14,5 +14,9 @@ class BootReceiver : BroadcastReceiver() {
             return
         }
         PrayerNotifications.rescheduleFromStorage(context)
+        // العداد الدائم والويدجت بيعتمدوا على وقت مطلق، فبعد إعادة التشغيل
+        // لازم يترجعوا من الحالة المحفوظة بدل ما يفضلوا واقفين أو غلط.
+        PrayerNotifications.restoreTicker(context)
+        WateeraWidgetProvider.updateAll(context)
     }
 }

@@ -249,7 +249,7 @@ class AppStrings {
   String get blockedAppsChooseHint =>
       _t('اختار اللي بيشدّك وقت الهدوء', 'Pick what pulls you during quiet');
   String get blockedAppsNone => _t('مفيش تطبيقات مختارة', 'No apps picked');
-  String get prayerLock => _t('قفل بعد الأذان', 'Lock after adhan');
+  String get prayerLock => _t('وقفة بعد الأذان', 'Pause after adhan');
   String get prayerLockBody => _t('من 5 لـ 10 دقايق، وفي زر طارئ دايمًا موجود.',
       'Five to ten minutes, with an emergency button always available.');
   String get language => _t('اللغة', 'Language');

@@ -10,7 +10,8 @@ import '../../data/models.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
 
-/// وضع الوقفة: قفل هادي 5-10 دقايق بعد الأذان، وفي زر طارئ دايمًا موجود.
+/// وضع الوقفة: وقفة هادية 5-10 دقايق بعد الأذان، وفي زر طارئ دايمًا موجود.
+/// مش قفل نظام: شاشة بعدّاد بس، والمستخدم يقدر يخرج منها في أي وقت.
 Future<void> showPrayerModeSheet(BuildContext context, {required PrayerKey prayer}) {
   return showWateeraSheet<void>(
     context: context,

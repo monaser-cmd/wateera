@@ -78,7 +78,11 @@ class FakeCompassShot implements CompassService {
   void Function(CompassReading)? _handler;
 
   @override
-  Future<CompassStatus> start(void Function(CompassReading reading) onReading) async {
+  Future<CompassStatus> start(
+    void Function(CompassReading reading) onReading, {
+    double? latitude,
+    double? longitude,
+  }) async {
     _handler = onReading;
     return CompassStatus.ready;
   }

@@ -22,18 +22,32 @@ class FakeCompass implements CompassService {
   bool stopped = false;
 
   @override
-  Future<CompassStatus> start(void Function(CompassReading) handler) async {
+  Future<CompassStatus> start(
+    void Function(CompassReading) handler, {
+    double? latitude,
+    double? longitude,
+  }) async {
     onReading = handler;
+    lastLatitude = latitude;
+    lastLongitude = longitude;
     return status;
   }
+
+  double? lastLatitude;
+  double? lastLongitude;
 
   @override
   Future<void> stop() async {
     stopped = true;
   }
 
-  void emit(double azimuth, {double tilt = 3}) =>
-      onReading?.call(CompassReading(azimuthDegrees: azimuth, tiltDegrees: tilt));
+  void emit(double azimuth, {double tilt = 3, double declination = 0}) =>
+      onReading?.call(CompassReading(
+        azimuthDegrees: trueNorthAzimuth(magneticAzimuth: azimuth, declinationDegrees: declination),
+        magneticAzimuthDegrees: azimuth,
+        declinationDegrees: declination,
+        tiltDegrees: tilt,
+      ));
 }
 
 Future<AppState> pumpTimes(WidgetTester tester, CompassService compass) async {

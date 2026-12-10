@@ -2,6 +2,7 @@ package com.voidnest.wateera
 
 import android.content.Context
 import android.hardware.Sensor
+import android.hardware.GeomagneticField
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
@@ -39,6 +40,10 @@ class SensorBridge(private val context: Context) : MethodChannel.MethodCallHandl
     private var listening = false
 
     private var lastAzimuth: Double? = null
+    private var declination = 0.0
+    private var declinationAt = 0L
+    private var latitude: Double? = null
+    private var longitude: Double? = null
     private var lastTilt: Double? = null
     private var lastAccuracy = 0
     private var lastSentAt = 0L
@@ -54,13 +59,36 @@ class SensorBridge(private val context: Context) : MethodChannel.MethodCallHandl
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "start" -> result.success(if (start()) "ok" else "unsupported")
+            "start" -> {
+                latitude = call.argument<Double>("latitude")
+                longitude = call.argument<Double>("longitude")
+                refreshDeclination()
+                result.success(if (start()) "ok" else "unsupported")
+            }
             "stop" -> {
                 stop()
                 result.success(null)
             }
             else -> result.notImplemented()
         }
+    }
+
+    /**
+     * الانحراف المغناطيسي في مكان المستخدم. الحساس بيرجّع شمال مغناطيسي،
+     * والقبلة متحسوبة من الشمال الحقيقي، فمن غير الرقم ده الإبرة بتغلط
+     * بحوالي ٤-٦ درجات في مصر وأكتر في أماكن تانية.
+     */
+    private fun refreshDeclination() {
+        val lat = latitude ?: return
+        val lon = longitude ?: return
+        val now = System.currentTimeMillis()
+        if (now - declinationAt < 10 * 60 * 1000L) return
+        declination = try {
+            GeomagneticField(lat.toFloat(), lon.toFloat(), 0f, now).declination.toDouble()
+        } catch (error: Throwable) {
+            0.0
+        }
+        declinationAt = now
     }
 
     private fun start(): Boolean {
@@ -138,6 +166,7 @@ class SensorBridge(private val context: Context) : MethodChannel.MethodCallHandl
     private fun send() {
         val azimuth = lastAzimuth ?: return
         val now = System.currentTimeMillis()
+        refreshDeclination()
         // ٥٠ مللي ثانية كفاية للإبرة: أسرع من كده استهلاك بطارية على الفاضي.
         if (now - lastSentAt < 50) return
         lastSentAt = now
@@ -146,6 +175,7 @@ class SensorBridge(private val context: Context) : MethodChannel.MethodCallHandl
                 "reading",
                 mapOf(
                     "azimuth" to azimuth,
+                    "declination" to declination,
                     "tilt" to (lastTilt ?: 0.0),
                     "accuracy" to lastAccuracy
                 )

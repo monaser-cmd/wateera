@@ -58,7 +58,8 @@ City resolveCity(AppSettings settings) {
       countryEn: base.countryEn,
       latitude: settings.customLatitude!,
       longitude: settings.customLongitude!,
-      timezone: base.timezone,
+      timezone: timezoneForCoordinates(settings.customLatitude!, settings.customLongitude!,
+          fallback: base.timezone),
       defaultMethod: settings.method,
     );
   }
@@ -79,6 +80,15 @@ double distanceKm(double lat1, double lon1, double lat2, double lon2) {
           math.sin(dLon / 2) *
           math.sin(dLon / 2);
   return 2 * earthKm * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+}
+
+/// توقيت موقع مخصص: أقرب مدينة معروفة هي اللي بتحدد المنطقة الزمنية، مش
+/// المدينة الأساسية اللي المستخدم اختارها قبل كده. لو أقرب مدينة بعيدة جداً
+/// (أكتر من ٦٠٠ كم) بنرجع للمدينة الأساسية بدل ما ناخد توقيت غلط بثقة.
+String timezoneForCoordinates(double latitude, double longitude, {required String fallback}) {
+  final City near = nearestCity(latitude, longitude);
+  final double km = distanceKm(latitude, longitude, near.latitude, near.longitude);
+  return km <= 600 ? near.timezone : fallback;
 }
 
 /// أقرب مدينة معروفة لنقطة على الخريطة.
