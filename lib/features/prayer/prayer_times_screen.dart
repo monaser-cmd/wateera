@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../data/models.dart';
 import '../../services/prayer_engine.dart';
+import '../../services/sensors.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/motion.dart';
@@ -103,6 +106,12 @@ class PrayerTimesScreen extends StatelessWidget {
                   Text(
                     s.qibla,
                     style: Brand.body(size: 12.5, color: Brand.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: QiblaCompass(
+                      qiblaDegrees: PrayerEngine.qiblaDegrees(plan.city),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -258,4 +267,128 @@ class _BackPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// قوس القبلة: الإبرة بتلف مع سمت الجهاز، فبتفضل مشيرة للكعبة مهما لفّيت.
+///
+/// لو الجهاز مفيهوش بوصلة بنقولها بصراحة والرقم بيفضل موجود. ولو الموبايل مايل
+/// بدرجة كبيرة بنطلب من المستخدم يقرّبه من الأفق بدل ما نعرض زاوية غلط.
+class QiblaCompass extends StatefulWidget {
+  const QiblaCompass({super.key, required this.qiblaDegrees});
+
+  final double qiblaDegrees;
+
+  @override
+  State<QiblaCompass> createState() => _QiblaCompassState();
+}
+
+class _QiblaCompassState extends State<QiblaCompass> {
+  CompassService? _service;
+  CompassReading? _reading;
+  bool _unsupported = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final CompassService service = context.read<AppState>().compass;
+    _service = service;
+    service.start((CompassReading reading) {
+      if (!mounted) return;
+      setState(() => _reading = reading);
+    }).then((CompassStatus status) {
+      if (!mounted) return;
+      if (status != CompassStatus.ready) setState(() => _unsupported = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _service?.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = StringsScope.of(context);
+    if (_unsupported) {
+      return Text(
+        s.qiblaNoCompass,
+        textAlign: TextAlign.center,
+        style: Brand.body(size: 12.5, color: Brand.textMuted),
+      );
+    }
+    final CompassReading? reading = _reading;
+    if (reading == null) {
+      return const SizedBox(height: 12);
+    }
+    if (!isDeviceLevel(reading.tiltDegrees)) {
+      return Text(
+        s.qiblaLevelHint,
+        textAlign: TextAlign.center,
+        style: Brand.body(size: 12.5, color: Brand.textMuted),
+      );
+    }
+
+    final double bearing =
+        qiblaBearing(qiblaDegrees: widget.qiblaDegrees, deviceAzimuth: reading.azimuthDegrees);
+    return SizedBox(
+      key: const Key('qibla-compass'),
+      width: 150,
+      height: 150,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          CustomPaint(
+            size: const Size(150, 150),
+            painter: _QiblaRingPainter(),
+          ),
+          Transform.rotate(
+            key: const Key('qibla-needle'),
+            angle: bearing * math.pi / 180,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(Icons.navigation, size: 26, color: Brand.accentSoft),
+                  const SizedBox(height: 2),
+                  Container(width: 2, height: 42, color: Brand.accent),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QiblaRingPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final double radius = size.width / 2 - 2;
+    final Paint ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = Brand.border;
+    canvas.drawCircle(center, radius, ring);
+
+    final Paint tick = Paint()
+      ..strokeWidth = 1.5
+      ..color = Brand.textMuted.withValues(alpha: 0.45);
+    for (int i = 0; i < 36; i++) {
+      final double angle = i * 10 * math.pi / 180;
+      final bool major = i % 9 == 0;
+      final double inner = radius - (major ? 10 : 5);
+      canvas.drawLine(
+        center + Offset(math.sin(angle), -math.cos(angle)) * inner,
+        center + Offset(math.sin(angle), -math.cos(angle)) * radius,
+        tick,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

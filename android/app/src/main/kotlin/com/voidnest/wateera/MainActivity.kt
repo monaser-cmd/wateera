@@ -44,6 +44,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, LocationBridge.CHANNEL).setMethodCallHandler(locationBridge)
         this.locationBridge = locationBridge
 
+        // قناة الحساسات: بوصلة القبلة.
+        val sensorChannel = MethodChannel(messenger, SensorBridge.CHANNEL)
+        val sensorBridge = SensorBridge(applicationContext)
+        sensorBridge.attach(sensorChannel)
+        sensorChannel.setMethodCallHandler(sensorBridge)
+
         // قناة الإشعارات: وقت كل صلاة، والتطبيق مقفول.
         MethodChannel(messenger, PrayerNotifications.CHANNEL).setMethodCallHandler(
             PrayerNotifications(applicationContext, this)

@@ -13,6 +13,7 @@ import 'package:wateera/core/clock.dart';
 import 'package:wateera/data/models.dart';
 import 'package:wateera/data/store.dart';
 import 'package:wateera/services/prayer_engine.dart';
+import 'package:wateera/services/sensors.dart';
 import 'package:wateera/state/app_state.dart';
 
 import '../test/app_state_test.dart' show FakeQuietMode;
@@ -34,6 +35,7 @@ Future<AppState> boot(
   required AppSettings settings,
   List<FocusSession> sessions = const <FocusSession>[],
   Size size = const Size(390, 844),
+  CompassService? compass,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
@@ -49,6 +51,7 @@ Future<AppState> boot(
     store: store,
     clock: FixedClock(DateTime.utc(2026, 12, 10, 7, 5)),
     quietMode: FakeQuietMode(),
+    compass: compass,
     autoTick: false,
   );
   await app.init();
@@ -69,6 +72,23 @@ Future<void> shoot(WidgetTester tester, String name) async {
   });
   Directory(outDir).createSync(recursive: true);
   File('$outDir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+}
+
+class FakeCompassShot implements CompassService {
+  void Function(CompassReading)? _handler;
+
+  @override
+  Future<CompassStatus> start(void Function(CompassReading reading) onReading) async {
+    _handler = onReading;
+    return CompassStatus.ready;
+  }
+
+  @override
+  Future<void> stop() async {
+    _handler = null;
+  }
+
+  void emit(double azimuth) => _handler?.call(CompassReading(azimuthDegrees: azimuth, tiltDegrees: 4));
 }
 
 void main() {
@@ -167,6 +187,21 @@ void main() {
       await tester.pumpAndSettle();
     }
     await shoot(tester, '07_settings');
+  });
+
+  testWidgets('qibla', (WidgetTester tester) async {
+    final FakeCompassShot compass = FakeCompassShot();
+    await boot(
+      tester,
+      settings: const AppSettings(onboardingDone: true),
+      compass: compass,
+      size: const Size(390, 1180),
+    );
+    await tester.tap(find.text('الفجر').first);
+    await tester.pumpAndSettle();
+    compass.emit(90);
+    await tester.pumpAndSettle();
+    await shoot(tester, '15_qibla');
   });
 
   testWidgets('settings location', (WidgetTester tester) async {

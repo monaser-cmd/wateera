@@ -3,4 +3,4 @@
 /// المصدر الحقيقي هو `pubspec.yaml`، وبيتقري وقت التشغيل من الحزمة نفسها.
 /// الرقم ده بيستخدم بس لو القراءة فشلت (اختبارات، منصة مش مدعومة)،
 /// فخليه متطابق مع `version:` في pubspec عند كل إصدار.
-const String kAppVersionFallback = '1.6.8';
+const String kAppVersionFallback = '1.6.9';

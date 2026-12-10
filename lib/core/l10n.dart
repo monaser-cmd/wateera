@@ -111,6 +111,10 @@ class AppStrings {
   String get isha => _t('العشاء', 'Isha');
   String get qibla => _t('القبلة', 'Qibla');
   String get qiblaHint => _t('درجة من الشمال', 'degrees from north');
+  String get qiblaNoCompass => _t('مفيش بوصلة في الجهاز. الرقم فوق كفاية.',
+      'No compass on this device. The number above is enough.');
+  String get qiblaLevelHint => _t('قرّب الموبايل من الأفق عشان البوصلة تظبط.',
+      'Hold the phone closer to level so the compass settles.');
   String get method => _t('طريقة الحساب', 'Calculation method');
   String get methodNote => _t(
       'المواقيت محسوبة فلكيًا بإحداثيات مدينتك وزوايا الطريقة المختارة. الفارق عن مسجدك ممكن يكون دقيقة أو دقيقتين، وعشان كده فيه تعديل يدوي بالدقايق.',

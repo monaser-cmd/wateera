@@ -16,6 +16,7 @@ import '../services/home_widget.dart';
 import '../services/location.dart';
 import '../services/prayer_notifications.dart';
 import '../services/quiet_mode.dart';
+import '../services/sensors.dart';
 import 'session_controller.dart';
 
 /// حالة التطبيق: الإعدادات، الجلسات، المهام، وخطة اليوم.
@@ -27,6 +28,7 @@ class AppState extends ChangeNotifier {
     PrayerNotificationService? notifications,
     HomeWidgetService? homeWidget,
     LocationService? location,
+    CompassService? compass,
     BackupService? backup,
     bool autoTick = true,
   })  : _clock = clock ?? const SystemClock(),
@@ -34,6 +36,7 @@ class AppState extends ChangeNotifier {
         _notifications = notifications ?? PlatformPrayerNotificationService(),
         _homeWidget = homeWidget ?? const HomeWidgetService(),
         _location = location ?? PlatformLocationService(),
+        _compass = compass ?? PlatformCompassService(),
         _backup = backup ?? const BackupService() {
     session = SessionController(app: this, autoTick: autoTick);
     _quiet.attachEndHandler(() {
@@ -51,6 +54,7 @@ class AppState extends ChangeNotifier {
   final PrayerNotificationService _notifications;
   final HomeWidgetService _homeWidget;
   final LocationService _location;
+  final CompassService _compass;
   final BackupService _backup;
   String? _widgetSignature;
   Timer? _ticker;
@@ -74,6 +78,9 @@ class AppState extends ChangeNotifier {
   AppSettings get settings => _settings;
   List<FocusSession> get sessions => List<FocusSession>.unmodifiable(_sessions);
   QuietModeState get quietState => _quietState;
+
+  /// بوصلة الجهاز. الشاشة بتشترك فيها وبتفصل لما تتقفل.
+  CompassService get compass => _compass;
 
   /// الباكدجات اللي الهدوء بيقفلها: اختيار المستخدم، أو القائمة الافتراضية.
   List<String> get blockedPackages => _settings.blockedPackages.isEmpty
