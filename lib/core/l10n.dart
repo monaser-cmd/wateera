@@ -111,6 +111,8 @@ class AppStrings {
   String get isha => _t('العشاء', 'Isha');
   String get qibla => _t('القبلة', 'Qibla');
   String get qiblaHint => _t('درجة من الشمال', 'degrees from north');
+  String get focusOnTask => _t('جلسة على المهمة دي', 'Focus on this task');
+  String get workingOn => _t('بتشتغل على', 'Working on');
   String get qiblaNoCompass => _t('مفيش بوصلة في الجهاز. الرقم فوق كفاية.',
       'No compass on this device. The number above is enough.');
   String get qiblaLevelHint => _t('قرّب الموبايل من الأفق عشان البوصلة تظبط.',

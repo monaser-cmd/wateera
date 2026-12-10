@@ -19,7 +19,7 @@ Future<void> reopenRunningSession(BuildContext context) {
 }
 
 /// اختيار الطول ثم بدء الجلسة. نفس المسار من شاشة اليوم ومن أي مكان تاني.
-Future<void> openSessionFlow(BuildContext context, {int? minutes}) async {
+Future<void> openSessionFlow(BuildContext context, {int? minutes, String? taskId}) async {
   final AppState app = context.read<AppState>();
   if (app.session.isActive) {
     await reopenRunningSession(context);
@@ -32,7 +32,7 @@ Future<void> openSessionFlow(BuildContext context, {int? minutes}) async {
   );
   if (chosen == null || !context.mounted) return;
   HapticFeedback.lightImpact().catchError((Object _) {});
-  app.session.start(chosen);
+  app.session.start(chosen, taskId: taskId);
   if (app.settings.quietModeEnabled) {
     await app.startQuiet(app.blockedPackages);
   }

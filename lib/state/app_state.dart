@@ -225,6 +225,7 @@ class AppState extends ChangeNotifier {
         _tasks = <DayTask>[];
       }
     }
+    await _carryUnfinishedTasks();
     await _loadPrayerMarks();
     _lastAnnouncedInstant = now;
     _quietState = await _quiet.status();
@@ -244,6 +245,7 @@ class AppState extends ChangeNotifier {
     final String today = dayKey(cityDate);
     if (_notificationDayKey != null && _notificationDayKey != today) {
       _notificationDayKey = today;
+      _carryUnfinishedTasks();
       syncPrayerNotifications();
     }
     notifyListeners();
@@ -382,6 +384,23 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// المهام اللي ما خلصتش من أيام فاتت بترحّل لليوم. المهمة اللي خلصت بتفضل
+  /// في يومها (السجل بيحسبها هناك)، والمهمة اللي لسه قدّامها يوم ما بتتحركش.
+  ///
+  /// مفيش حذف ومفيش عدّاد «فايت»: نفس المهمة بتكمّل، وعشان كده المستخدم مش
+  /// مضطر يعيد كتابتها كل يوم.
+  Future<void> _carryUnfinishedTasks() async {
+    final String today = dayKey(cityDate);
+    bool changed = false;
+    _tasks = _tasks.map((DayTask task) {
+      if (task.done || task.day == today) return task;
+      if (task.day.compareTo(today) > 0) return task;
+      changed = true;
+      return task.copyWith(day: today);
+    }).toList(growable: true);
+    if (changed) await _persistTasks();
+  }
+
   Future<void> addTask(String title, PrayerKey segment) async {
     final DayTask task = DayTask(
       id: 'task-${DateTime.now().microsecondsSinceEpoch}',
@@ -411,6 +430,14 @@ class AppState extends ChangeNotifier {
       jsonEncode(_tasks.map((DayTask task) => task.toJson()).toList()),
     );
     notifyListeners();
+  }
+
+  /// مهمة بالـid، لو لسه موجودة.
+  DayTask? taskById(String id) {
+    for (final DayTask task in _tasks) {
+      if (task.id == id) return task;
+    }
+    return null;
   }
 
   List<DayTask> tasksForSegment(PrayerKey segment, {String? day}) {

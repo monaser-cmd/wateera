@@ -392,9 +392,9 @@ class DayTask {
   final PrayerKey segment;
   final bool done;
 
-  DayTask copyWith({String? title, bool? done, PrayerKey? segment}) => DayTask(
+  DayTask copyWith({String? title, bool? done, PrayerKey? segment, String? day}) => DayTask(
         id: id,
-        day: day,
+        day: day ?? this.day,
         title: title ?? this.title,
         segment: segment ?? this.segment,
         done: done ?? this.done,

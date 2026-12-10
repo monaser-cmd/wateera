@@ -29,6 +29,7 @@ class SessionController extends ChangeNotifier {
   PrayerKey? _breakPrayer;
   bool _completed = false;
   bool _stoppedByAdhan = false;
+  String? _taskId;
 
   SessionPhase get phase => _phase;
   int get plannedMinutes => _plannedMinutes;
@@ -41,14 +42,18 @@ class SessionController extends ChangeNotifier {
   bool get completed => _completed;
   bool get stoppedByAdhan => _stoppedByAdhan;
 
+  /// المهمة اللي الجلسة دي بتشتغل عليها، لو المستخدم بدأها من مهمة.
+  String? get taskId => _taskId;
+
   double get progress {
     final int total = _plannedMinutes * 60;
     if (total == 0) return 0;
     return ((total - _remainingSeconds) / total).clamp(0.0, 1.0);
   }
 
-  void start(int minutes) {
+  void start(int minutes, {String? taskId}) {
     _plannedMinutes = minutes;
+    _taskId = taskId;
     _remainingSeconds = minutes * 60;
     _elapsedSeconds = 0;
     _startedAt = app.now;
@@ -98,6 +103,7 @@ class SessionController extends ChangeNotifier {
     _elapsedSeconds = 0;
     _breakPrayer = null;
     _stoppedByAdhan = false;
+    _taskId = null;
     notifyListeners();
   }
 
@@ -140,6 +146,7 @@ class SessionController extends ChangeNotifier {
         actualSeconds: actual,
         completed: completed,
         stoppedByAdhan: _stoppedByAdhan,
+        taskId: _taskId,
       ));
     }
     notifyListeners();

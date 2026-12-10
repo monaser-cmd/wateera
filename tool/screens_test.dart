@@ -189,6 +189,20 @@ void main() {
     await shoot(tester, '07_settings');
   });
 
+  testWidgets('session task', (WidgetTester tester) async {
+    final AppState app = await boot(tester, settings: const AppSettings(onboardingDone: true));
+    await app.addTask('مراجعة الفصل التالت', app.plan.activeSegment.start);
+    await tester.pumpAndSettle();
+    final String id = app.tasksForSegment(app.plan.activeSegment.start).single.id;
+    await tester.scrollUntilVisible(find.byKey(Key('task-focus-$id')), 300);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('task-focus-$id')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25').first);
+    await tester.pumpAndSettle();
+    await shoot(tester, '16_session_task');
+  });
+
   testWidgets('qibla', (WidgetTester tester) async {
     final FakeCompassShot compass = FakeCompassShot();
     await boot(

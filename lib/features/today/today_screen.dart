@@ -788,6 +788,9 @@ class SegmentCard extends StatelessWidget {
           for (final DayTask task in tasks)
             _TaskRow(
               task: task,
+              onFocus: task.done
+                  ? null
+                  : () => openSessionFlow(context, taskId: task.id),
               onToggle: () {
                 HapticFeedback.selectionClick().catchError((Object _) {});
                 context.read<AppState>().toggleTask(task.id);
@@ -856,11 +859,13 @@ class _TaskRow extends StatelessWidget {
     required this.task,
     required this.onToggle,
     required this.onDelete,
+    this.onFocus,
   });
 
   final DayTask task;
   final VoidCallback onToggle;
   final VoidCallback onDelete;
+  final VoidCallback? onFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -901,6 +906,15 @@ class _TaskRow extends StatelessWidget {
                     ),
               ),
             ),
+            if (onFocus != null)
+              IconButton(
+                key: Key('task-focus-${task.id}'),
+                onPressed: onFocus,
+                tooltip: StringsScope.of(context).focusOnTask,
+                icon: const Icon(Icons.play_circle_outline, size: 20),
+                color: Brand.accent,
+                visualDensity: VisualDensity.compact,
+              ),
           ],
         ),
       ),

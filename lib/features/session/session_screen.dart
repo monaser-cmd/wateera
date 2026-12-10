@@ -132,6 +132,12 @@ class _RunningView extends StatelessWidget {
   final DayPlan plan;
   final SessionController session;
 
+  String? get taskTitle {
+    final String? id = session.taskId;
+    if (id == null) return null;
+    return app.taskById(id)?.title;
+  }
+
   @override
   Widget build(BuildContext context) {
     final PrayerMoment next = plan.nextPrayer;
@@ -142,6 +148,17 @@ class _RunningView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Column(
         children: <Widget>[
+          if (taskTitle != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                '${strings.workingOn} $taskTitle',
+                style: Brand.body(size: 13, color: Brand.accentSoft),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           Text(
             '${strings.untilPrayer} ${durationPhrase(left, strings)} ${strings.isArabic ? 'على ${next.prayer.label(strings)}' : 'to ${next.prayer.label(strings)}'}',
             style: Brand.body(size: 14, color: Brand.textMuted),
