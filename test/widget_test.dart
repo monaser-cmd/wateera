@@ -232,4 +232,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(haptics, isNotEmpty);
   });
+
+  testWidgets('الجلسة الشغالة بتفضل على شاشة اليوم وبتتفتح تاني', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('ابدأ جلسة تركيز'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('45'));
+    await tester.pumpAndSettle();
+
+    // الخروج من شاشة الجلسة زي زرار رجوع النظام.
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('جلسة شغالة'), findsOneWidget);
+
+    await tester.tap(find.textContaining('جلسة شغالة'));
+    await tester.pumpAndSettle();
+    expect(find.text('45:00'), findsOneWidget);
+  });
+
+  testWidgets('مش بيبدأ جلسة جديدة فوق جلسة شغالة', (WidgetTester tester) async {
+    final AppState app = await pumpApp(tester);
+
+    await tester.tap(find.text('ابدأ جلسة تركيز'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('45'));
+    await tester.pumpAndSettle();
+
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ابدأ جلسة تركيز'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('طول الجلسة'), findsNothing);
+    expect(app.session.plannedMinutes, 45);
+    expect(find.text('45:00'), findsOneWidget);
+  });
 }

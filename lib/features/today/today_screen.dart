@@ -11,6 +11,7 @@ import '../../data/models.dart';
 import '../../services/prayer_engine.dart';
 import '../../services/quiet_mode.dart';
 import '../../state/app_state.dart';
+import '../../state/session_controller.dart';
 import '../../widgets/brand_logo.dart';
 import '../../widgets/common.dart';
 import '../../widgets/motion.dart';
@@ -43,15 +44,19 @@ class TodayScreen extends StatelessWidget {
           const SizedBox(height: 16),
           PrayerChips(plan: plan, strings: s, eastern: app.easternDigits),
           const SizedBox(height: 18),
-          _StartSessionButton(app: app, strings: s),
+          _SessionStartSlot(app: app, strings: s),
           const SizedBox(height: 16),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Expanded(child: _TodayFocusCard(app: app, strings: s, sessions: todaySessions)),
+                Expanded(
+                  child: _TodayFocusCard(app: app, strings: s, sessions: todaySessions),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _BlockedAppsCard(app: app, strings: s, onTap: onOpenApps)),
+                Expanded(
+                  child: _BlockedAppsCard(app: app, strings: s, onTap: onOpenApps),
+                ),
               ],
             ),
           ),
@@ -70,7 +75,11 @@ class TodayScreen extends StatelessWidget {
                 children: <Widget>[
                   for (int i = 0; i < todaySessions.length; i++) ...<Widget>[
                     if (i > 0) const Divider(height: 1, color: Brand.border),
-                    _SessionRow(session: todaySessions[i], strings: s, eastern: app.easternDigits),
+                    _SessionRow(
+                      session: todaySessions[i],
+                      strings: s,
+                      eastern: app.easternDigits,
+                    ),
                   ],
                 ],
               ),
@@ -86,7 +95,11 @@ class TodayScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.app, required this.strings, required this.cityDate});
+  const _Header({
+    required this.app,
+    required this.strings,
+    required this.cityDate,
+  });
 
   final AppState app;
   final AppStrings strings;
@@ -100,16 +113,19 @@ class _Header extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(strings.appName, style: Brand.heading(size: 20, weight: 700)),
-            const SizedBox(height: 2),
-            Text(
-              '${weekdayName(cityDate, strings)} · ${hijriDate(cityDate, strings, eastern: app.easternDigits, offsetDays: app.settings.hijriOffsetDays)}',
-              style: Brand.body(size: 11.5, color: Brand.textMuted),
-            ),
-          ],
-        ),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                strings.appName,
+                style: Brand.heading(size: 20, weight: 700),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${weekdayName(cityDate, strings)} · ${hijriDate(cityDate, strings, eastern: app.easternDigits, offsetDays: app.settings.hijriOffsetDays)}',
+                style: Brand.body(size: 11.5, color: Brand.textMuted),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -118,7 +134,12 @@ class _Header extends StatelessWidget {
 
 /// حلقة العد التنازلي للوقفة الجاية. الضغط عليها بيفتح المواقيت.
 class PrayerRingCard extends StatelessWidget {
-  const PrayerRingCard({super.key, required this.app, required this.plan, required this.strings});
+  const PrayerRingCard({
+    super.key,
+    required this.app,
+    required this.plan,
+    required this.strings,
+  });
 
   final AppState app;
   final DayPlan plan;
@@ -154,15 +175,29 @@ class PrayerRingCard extends StatelessWidget {
                     style: Brand.body(size: 12, color: Brand.textMuted),
                   ),
                   const SizedBox(height: 6),
-                  Text(next.prayer.label(strings), style: Brand.heading(size: 30)),
+                  Text(
+                    next.prayer.label(strings),
+                    style: Brand.heading(size: 30),
+                  ),
                   const SizedBox(height: 2),
                   Text(
-                    clockTime(next.cityTime, eastern: app.easternDigits, s: strings),
-                    style: Brand.numbers(size: 18, color: Brand.accent, weight: FontWeight.w600),
+                    clockTime(
+                      next.cityTime,
+                      eastern: app.easternDigits,
+                      s: strings,
+                    ),
+                    style: Brand.numbers(
+                      size: 18,
+                      color: Brand.accent,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: Brand.background.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(999),
@@ -170,7 +205,11 @@ class PrayerRingCard extends StatelessWidget {
                     ),
                     child: Text(
                       '${strings.remainingLabel} ${durationPhrase(plan.untilNextPrayer, strings)}',
-                      style: Brand.body(size: 13, color: Brand.textPrimary, weight: FontWeight.w500),
+                      style: Brand.body(
+                        size: 13,
+                        color: Brand.textPrimary,
+                        weight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -219,12 +258,18 @@ class _PrayerRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PrayerRingPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(_PrayerRingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 /// صف المواقيت الخمسة. الضغط على أي واحد بيفتح شاشة المواقيت.
 class PrayerChips extends StatelessWidget {
-  const PrayerChips({super.key, required this.plan, required this.strings, required this.eastern});
+  const PrayerChips({
+    super.key,
+    required this.plan,
+    required this.strings,
+    required this.eastern,
+  });
 
   final DayPlan plan;
   final AppStrings strings;
@@ -242,10 +287,15 @@ class PrayerChips extends StatelessWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const PrayerTimesScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrayerTimesScreen(),
+                  ),
                 ),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: key == next ? Brand.accentTint : Brand.surface,
                     borderRadius: BorderRadius.circular(16),
@@ -261,7 +311,9 @@ class PrayerChips extends StatelessWidget {
                       Icon(
                         key == PrayerKey.sunrise
                             ? Icons.wb_twilight
-                            : (key == next ? Icons.brightness_1 : Icons.circle_outlined),
+                            : (key == next
+                                  ? Icons.brightness_1
+                                  : Icons.circle_outlined),
                         size: key == PrayerKey.sunrise ? 14 : 8,
                         color: key == next ? Brand.accent : Brand.textMuted,
                       ),
@@ -270,18 +322,28 @@ class PrayerChips extends StatelessWidget {
                         key.label(strings),
                         style: Brand.body(
                           size: 11,
-                          weight: key == next ? FontWeight.w700 : FontWeight.w400,
-                          color: key == next ? Brand.textPrimary : Brand.textMuted,
+                          weight: key == next
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                          color: key == next
+                              ? Brand.textPrimary
+                              : Brand.textMuted,
                         ),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        plan.formattedTime(key, eastern: eastern, strings: strings),
+                        plan.formattedTime(
+                          key,
+                          eastern: eastern,
+                          strings: strings,
+                        ),
                         style: Brand.numbers(
                           size: 11,
-                          weight: key == next ? FontWeight.w700 : FontWeight.w500,
+                          weight: key == next
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: key == next ? Brand.accent : Brand.textMuted,
                         ),
                         textAlign: TextAlign.center,
@@ -298,6 +360,86 @@ class PrayerChips extends StatelessWidget {
   }
 }
 
+/// الكارت والزر بيعيدوا البناء مع الجلسة بس، مش الصفحة كلها كل ثانية.
+class _SessionStartSlot extends StatelessWidget {
+  const _SessionStartSlot({required this.app, required this.strings});
+
+  final AppState app;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: app.session,
+      builder: (BuildContext context, Widget? _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (app.session.isActive) ...<Widget>[
+              _RunningSessionCard(app: app, strings: strings),
+              const SizedBox(height: 12),
+            ],
+            _StartSessionButton(app: app, strings: strings),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// كارت الجلسة الشغالة: بيوريك إن فيه جلسة مفتوحة ويرجّعك لها بدل ما تضيع.
+class _RunningSessionCard extends StatelessWidget {
+  const _RunningSessionCard({required this.app, required this.strings});
+
+  final AppState app;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final SessionController session = app.session;
+    return WateeraCard(
+          onTap: () => reopenRunningSession(context),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Brand.accentSoft,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      strings.sessionRunningCard,
+                      style: Brand.body(size: 14, weight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      session.phase == SessionPhase.paused
+                          ? strings.sessionPaused
+                          : '${strings.remainingLabel} ${durationPhrase(Duration(seconds: session.remainingSeconds), strings)}',
+                      style: Brand.body(size: 12, color: Brand.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                strings.openSession,
+                style: Brand.body(size: 12.5, color: Brand.accent),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_left, size: 18, color: Brand.accent),
+            ],
+          ),
+        );
+  }
+}
+
 class _StartSessionButton extends StatelessWidget {
   const _StartSessionButton({required this.app, required this.strings});
 
@@ -307,7 +449,13 @@ class _StartSessionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => openSessionFlow(context),
+      onTap: () {
+        if (app.session.isActive) {
+          reopenRunningSession(context);
+        } else {
+          openSessionFlow(context);
+        }
+      },
       child: Container(
         height: 58,
         decoration: BoxDecoration(
@@ -320,14 +468,22 @@ class _StartSessionButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            const Icon(Icons.play_arrow_rounded, color: Brand.background, size: 22),
+            const Icon(
+              Icons.play_arrow_rounded,
+              color: Brand.background,
+              size: 22,
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 strings.startFocus,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Brand.body(size: 16, weight: FontWeight.w700, color: Brand.background),
+                style: Brand.body(
+                  size: 16,
+                  weight: FontWeight.w700,
+                  color: Brand.background,
+                ),
               ),
             ),
           ],
@@ -338,7 +494,11 @@ class _StartSessionButton extends StatelessWidget {
 }
 
 class _TodayFocusCard extends StatelessWidget {
-  const _TodayFocusCard({required this.app, required this.strings, required this.sessions});
+  const _TodayFocusCard({
+    required this.app,
+    required this.strings,
+    required this.sessions,
+  });
 
   final AppState app;
   final AppStrings strings;
@@ -346,16 +506,23 @@ class _TodayFocusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int minutes =
-        sessions.fold<int>(0, (int sum, FocusSession s) => sum + (s.actualSeconds / 60).round());
-    final int completed = sessions.where((FocusSession s) => s.completed).length;
+    final int minutes = sessions.fold<int>(
+      0,
+      (int sum, FocusSession s) => sum + (s.actualSeconds / 60).round(),
+    );
+    final int completed = sessions
+        .where((FocusSession s) => s.completed)
+        .length;
 
     return WateeraCard(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(strings.focusToday, style: Brand.body(size: 11.5, color: Brand.textMuted)),
+          Text(
+            strings.focusToday,
+            style: Brand.body(size: 11.5, color: Brand.textMuted),
+          ),
           const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -363,7 +530,11 @@ class _TodayFocusCard extends StatelessWidget {
             children: <Widget>[
               Text(
                 toDigits('$minutes', eastern: app.easternDigits),
-                style: Brand.numbers(size: 26, color: Brand.textPrimary, weight: FontWeight.w700),
+                style: Brand.numbers(
+                  size: 26,
+                  color: Brand.textPrimary,
+                  weight: FontWeight.w700,
+                ),
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -388,7 +559,11 @@ class _TodayFocusCard extends StatelessWidget {
 }
 
 class _BlockedAppsCard extends StatelessWidget {
-  const _BlockedAppsCard({required this.app, required this.strings, this.onTap});
+  const _BlockedAppsCard({
+    required this.app,
+    required this.strings,
+    this.onTap,
+  });
 
   final AppState app;
   final AppStrings strings;
@@ -424,7 +599,11 @@ class _BlockedAppsCard extends StatelessWidget {
             children: <Widget>[
               Text(
                 toDigits('$count', eastern: app.easternDigits),
-                style: Brand.numbers(size: 26, color: Brand.textPrimary, weight: FontWeight.w700),
+                style: Brand.numbers(
+                  size: 26,
+                  color: Brand.textPrimary,
+                  weight: FontWeight.w700,
+                ),
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -489,12 +668,18 @@ class SegmentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text(strings.tasksOfSegment, style: Brand.body(size: 12.5, color: Brand.textMuted)),
+          Text(
+            strings.tasksOfSegment,
+            style: Brand.body(size: 12.5, color: Brand.textMuted),
+          ),
           const SizedBox(height: 6),
           if (tasks.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(strings.noTasks, style: Brand.body(size: 13.5, color: Brand.textMuted)),
+              child: Text(
+                strings.noTasks,
+                style: Brand.body(size: 13.5, color: Brand.textMuted),
+              ),
             ),
           for (final DayTask task in tasks)
             _TaskRow(
@@ -510,7 +695,10 @@ class SegmentCard extends StatelessWidget {
             child: TextButton.icon(
               onPressed: () => _addTask(context, segment.start),
               icon: const Icon(Icons.add, size: 18),
-              label: Text(strings.addTask, style: Brand.body(size: 13.5, weight: FontWeight.w600)),
+              label: Text(
+                strings.addTask,
+                style: Brand.body(size: 13.5, weight: FontWeight.w600),
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -530,7 +718,10 @@ class SegmentCard extends StatelessWidget {
       builder: (BuildContext dialogContext) => AlertDialog(
         backgroundColor: Brand.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(strings.addTask, style: Brand.heading(size: 18, weight: 600)),
+        title: Text(
+          strings.addTask,
+          style: Brand.heading(size: 18, weight: 600),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -557,7 +748,11 @@ class SegmentCard extends StatelessWidget {
 }
 
 class _TaskRow extends StatelessWidget {
-  const _TaskRow({required this.task, required this.onToggle, required this.onDelete});
+  const _TaskRow({
+    required this.task,
+    required this.onToggle,
+    required this.onDelete,
+  });
 
   final DayTask task;
   final VoidCallback onToggle;
@@ -593,10 +788,13 @@ class _TaskRow extends StatelessWidget {
             Expanded(
               child: Text(
                 task.title,
-                style: Brand.body(
-                  size: 14.5,
-                  color: task.done ? Brand.textMuted : Brand.textPrimary,
-                ).copyWith(decoration: task.done ? TextDecoration.lineThrough : null),
+                style:
+                    Brand.body(
+                      size: 14.5,
+                      color: task.done ? Brand.textMuted : Brand.textPrimary,
+                    ).copyWith(
+                      decoration: task.done ? TextDecoration.lineThrough : null,
+                    ),
               ),
             ),
           ],
@@ -607,7 +805,11 @@ class _TaskRow extends StatelessWidget {
 }
 
 class _SessionRow extends StatelessWidget {
-  const _SessionRow({required this.session, required this.strings, required this.eastern});
+  const _SessionRow({
+    required this.session,
+    required this.strings,
+    required this.eastern,
+  });
 
   final FocusSession session;
   final AppStrings strings;
@@ -616,7 +818,10 @@ class _SessionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DateTime start = session.startedAt.toLocal();
-    final String duration = minutesPhrase((session.actualSeconds / 60).round(), strings);
+    final String duration = minutesPhrase(
+      (session.actualSeconds / 60).round(),
+      strings,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
@@ -643,7 +848,10 @@ class _SessionRow extends StatelessWidget {
           ),
           Text(
             session.completed ? strings.completed : strings.partial,
-            style: Brand.body(size: 12, color: session.completed ? Brand.accent : Brand.textMuted),
+            style: Brand.body(
+              size: 12,
+              color: session.completed ? Brand.accent : Brand.textMuted,
+            ),
           ),
         ],
       ),
@@ -672,7 +880,10 @@ class _QuietRow extends StatelessWidget {
           Expanded(
             child: Text(
               supported ? strings.quietOn : strings.quietUnsupported,
-              style: Brand.body(size: 13.5, color: supported ? Brand.textPrimary : Brand.textMuted),
+              style: Brand.body(
+                size: 13.5,
+                color: supported ? Brand.textPrimary : Brand.textMuted,
+              ),
             ),
           ),
         ],

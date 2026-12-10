@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../services/prayer_engine.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
+import '../../widgets/motion.dart';
 import '../settings/pickers.dart';
 
 class PrayerTimesScreen extends StatelessWidget {
@@ -20,11 +21,10 @@ class PrayerTimesScreen extends StatelessWidget {
     final DayPlan plan = app.plan;
     final PrayerKey next = plan.nextPrayer.prayer;
 
-    // الشاشة دي route لوحده، ومن غير Material بياخد النص ستايل MaterialApp
-    // الاحتياطي (أصفر بخط تحت مزدوج) — وده اللي كان بيطلع على الجهاز.
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
+    // الشاشة دي route لوحدها: لازم خلفية براند بتترسم، مش صفحة شفافة
+    // (الشفافية بتطلع بيضا على الجهاز)، ولازم Material تحتها عشان ستايل النص.
+    return GlowScaffold(
+      body: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),

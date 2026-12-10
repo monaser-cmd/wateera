@@ -10,9 +10,21 @@ import '../../state/app_state.dart';
 import '../../widgets/common.dart';
 import 'session_screen.dart';
 
+/// بتفتح الجلسة الشغالة زي ما هي. مفيش بدء جلسة جديدة فوق جلسة شغالة،
+/// وإلا الجلسة الأولى بتضيع من غير ما تتسجل.
+Future<void> reopenRunningSession(BuildContext context) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const SessionScreen()),
+  );
+}
+
 /// اختيار الطول ثم بدء الجلسة. نفس المسار من شاشة اليوم ومن أي مكان تاني.
 Future<void> openSessionFlow(BuildContext context, {int? minutes}) async {
   final AppState app = context.read<AppState>();
+  if (app.session.isActive) {
+    await reopenRunningSession(context);
+    return;
+  }
   int? chosen = minutes;
   chosen ??= await showWateeraSheet<int>(
     context: context,

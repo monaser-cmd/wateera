@@ -102,9 +102,8 @@ void main() {
     final AppState app = await boot(tester, settings: const AppSettings(onboardingDone: true));
     app.session.start(45);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ابدأ جلسة تركيز'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('45'));
+    // الجلسة شغالة أصلاً، فالكارت بيرجّعها بدل ما يبدأ واحدة جديدة.
+    await tester.tap(find.text('جلسة شغالة'));
     await tester.pumpAndSettle();
     await shoot(tester, '03_session');
   });
@@ -113,9 +112,8 @@ void main() {
     final AppState app = await boot(tester, settings: const AppSettings(onboardingDone: true));
     app.session.start(45);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ابدأ جلسة تركيز'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('45'));
+    // الجلسة شغالة أصلاً، فالكارت بيرجّعها بدل ما يبدأ واحدة جديدة.
+    await tester.tap(find.text('جلسة شغالة'));
     await tester.pumpAndSettle();
     app.session.onPrayerArrival(PrayerKey.dhuhr);
     await shoot(tester, '04_prayer_break');
@@ -189,6 +187,13 @@ void main() {
     await tester.tap(find.text('نسخة احتياطية'));
     await tester.pumpAndSettle();
     await shoot(tester, '11_backup');
+  });
+
+  testWidgets('today with a running session', (WidgetTester tester) async {
+    final AppState app = await boot(tester, settings: const AppSettings(onboardingDone: true));
+    app.session.start(45);
+    await tester.pumpAndSettle();
+    await shoot(tester, '12_today_running');
   });
 
   testWidgets('english today', (WidgetTester tester) async {

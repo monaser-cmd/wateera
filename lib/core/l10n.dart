@@ -80,6 +80,8 @@ class AppStrings {
   String get backToToday => _t('رجوع لليوم', 'Back to today');
   String get focusFor => _t('هتركّز لمدة', 'Focus for');
   String get focusWord => _t('تركيز', 'of focus');
+  String get sessionRunningCard => _t('جلسة شغالة', 'Session running');
+  String get openSession => _t('افتح الجلسة', 'Open session');
   String get sessionStopsAtAdhan =>
       _t('الجلسة بتقف لوحدها مع الأذان، وبتكمّل من نفس المكان بعده.', 'The session pauses by itself at the adhan and picks up right after.');
   String get sessionEndedEarly =>
