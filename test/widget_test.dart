@@ -1,0 +1,156 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wateera/app.dart';
+import 'package:wateera/core/clock.dart';
+import 'package:wateera/data/models.dart';
+import 'package:wateera/data/store.dart';
+import 'package:wateera/services/prayer_engine.dart';
+import 'package:wateera/state/app_state.dart';
+
+import 'app_state_test.dart' show FakeQuietMode;
+
+Future<AppState> pumpApp(
+  WidgetTester tester, {
+  AppSettings settings = const AppSettings(onboardingDone: true),
+  DateTime? now,
+  List<FocusSession> sessions = const <FocusSession>[],
+}) async {
+  // شاشة عالية في الاختبار عشان كل المحتوى يتبني من غير سكرول.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  tester.view.physicalSize = const Size(1170, 6000);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  final MemoryStore store = MemoryStore(<String, String>{
+    'wateera.settings.v1': jsonEncode(settings.toJson()),
+    if (sessions.isNotEmpty)
+      'wateera.sessions.v1': jsonEncode(sessions.map((FocusSession s) => s.toJson()).toList()),
+  });
+  final AppState app = AppState(
+    store: store,
+    clock: FixedClock(now ?? DateTime.utc(2026, 12, 10, 7)),
+    quietMode: FakeQuietMode(),
+    autoTick: false,
+  );
+  await app.init();
+  await tester.pumpWidget(WateeraApp(store: store, appState: app));
+  await tester.pumpAndSettle();
+  return app;
+}
+
+void main() {
+  setUpAll(PrayerEngine.ensureTimezones);
+
+  testWidgets('شاشة اليوم بتعرض الوقفة الجاية وزر الجلسة والمهام', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    expect(find.text('الرئيسية'), findsWidgets);
+    expect(find.text('ابدأ جلسة تركيز'), findsOneWidget);
+    expect(find.text('الظهر'), findsWidgets);
+    expect(find.textContaining('متبقي'), findsOneWidget);
+    expect(find.text('تركيز اليوم'), findsOneWidget);
+    expect(find.text('تطبيقات مغلقة'), findsOneWidget);
+    expect(find.text('مفيش مهام هنا. واحدة كفاية.'), findsOneWidget);
+    expect(find.text('مفيش جلسات النهارده. مش مشكلة.'), findsOneWidget);
+  });
+
+  testWidgets('السجل الفاضي بيطمّن المستخدم مش بيحاسبه', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('الإحصائيات').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('الشهر لسه فاضي. أول جلسة النهارده تكفي.'), findsOneWidget);
+    expect(find.text('أحسن يوم'), findsOneWidget);
+  });
+
+  testWidgets('التبديل للإنجليزي بيغيّر الواجهة كلها', (WidgetTester tester) async {
+    final AppState app = await pumpApp(tester);
+
+    await app.patchSettings((AppSettings s) => s.copyWith(arabic: false));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Start a focus session'), findsOneWidget);
+    expect(find.text('Dhuhr'), findsWidgets);
+  });
+
+  testWidgets('شاشة المواقيت بتعرض الطريقة والزوايا والقبلة', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('الفجر').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('الهيئة المصرية العامة للمساحة'), findsOneWidget);
+    expect(find.textContaining('الفجر 19.5'), findsOneWidget);
+    expect(find.text('القبلة'), findsOneWidget);
+    expect(find.text('الشروق'), findsOneWidget);
+  });
+
+  testWidgets('الإعدادات بتعرض اللغة والأرقام والهدوء', (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+
+    Future<void> scrollTo(String text) async {
+      for (int i = 0; i < 10; i++) {
+        if (find.text(text).evaluate().isNotEmpty) return;
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    expect(find.text('إشعار وقت الصلاة'), findsOneWidget);
+    expect(find.text('تنبيه قبل الأذان'), findsOneWidget);
+
+    await scrollTo('العربي');
+    expect(find.text('العربي'), findsOneWidget);
+    expect(find.text('١٢٣'), findsOneWidget);
+
+    await scrollTo('التطبيقات الممنوعة');
+    expect(find.text('الهدوء'), findsWidgets);
+    expect(find.text('التطبيقات الممنوعة'), findsWidgets);
+
+    await scrollTo('عن التطبيق');
+    expect(find.text('عن التطبيق'), findsWidgets);
+  });
+
+  testWidgets('شاشة التطبيقات الممنوعة بتعرض تطبيقات الجهاز وبتتحفظ', (WidgetTester tester) async {
+    final AppState app = await pumpApp(tester);
+
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('التطبيقات الممنوعة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تطبيق تجريبي'), findsOneWidget);
+    expect(find.text('Sample app'), findsOneWidget);
+
+    await tester.tap(find.text('تطبيق تجريبي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('احفظ التغييرات'));
+    await tester.pumpAndSettle();
+
+    expect(app.settings.blockedPackages, <String>['com.example.one']);
+    expect(find.text('الهدوء'), findsWidgets);
+  });
+
+  testWidgets('التهيئة بتظهر أول مرة وبعدها شاشة اليوم', (WidgetTester tester) async {
+    final AppState app = await pumpApp(
+      tester,
+      settings: const AppSettings(),
+    );
+
+    expect(find.text('خمس وقفات في يومك. إحنا هنرتب اللي بينهم.'), findsOneWidget);
+
+    await app.patchSettings((AppSettings s) => s.copyWith(onboardingDone: true));
+    await tester.pumpAndSettle();
+    expect(find.text('ابدأ جلسة'), findsOneWidget);
+  });
+}

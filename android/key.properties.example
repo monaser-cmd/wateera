@@ -1,0 +1,6 @@
+# انسخ الملف ده لـ android/key.properties واملا القيم قبل بناء نسخة للنشر.
+# الملف نفسه متجاهل في git، ومينفعش يتحفظ مع الكود.
+storePassword=كلمة_سر_الـkeystore
+keyPassword=كلمة_سر_المفتاح
+keyAlias=upload
+storeFile=/المسار/الكامل/لـ/upload-keystore.jks

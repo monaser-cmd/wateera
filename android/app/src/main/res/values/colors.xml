@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- أسود وتيرة، نفس لون خلفية الفلاتر، عشان مفيش وميض أبيض وقت الفتح -->
+    <color name="wateera_warm_white">#07060B</color>
+</resources>

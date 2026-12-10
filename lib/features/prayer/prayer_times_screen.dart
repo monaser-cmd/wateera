@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/brand.dart';
+import '../../core/format.dart';
+import '../../core/l10n.dart';
+import '../../data/models.dart';
+import '../../services/prayer_engine.dart';
+import '../../state/app_state.dart';
+import '../../widgets/common.dart';
+import '../settings/pickers.dart';
+
+class PrayerTimesScreen extends StatelessWidget {
+  const PrayerTimesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = StringsScope.of(context);
+    final AppState app = context.watch<AppState>();
+    final DayPlan plan = app.plan;
+    final PrayerKey next = plan.nextPrayer.prayer;
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        children: <Widget>[
+          Text(s.prayerTimes, style: Brand.heading(size: 28)),
+          const SizedBox(height: 4),
+          Text(
+            '${plan.city.name(s)} · ${gregorianDate(plan.cityNow, s, eastern: app.easternDigits)}',
+            style: Brand.body(size: 13, color: Brand.textMuted),
+          ),
+          const SizedBox(height: 18),
+          WateeraCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              children: <Widget>[
+                for (int i = 0; i < prayerOrder.length; i++) ...<Widget>[
+                  if (i > 0) const Divider(height: 1, color: Brand.border),
+                  _PrayerRow(
+                    key: ValueKey<PrayerKey>(prayerOrder[i]),
+                    prayer: prayerOrder[i],
+                    time: plan.formattedTime(prayerOrder[i], eastern: app.easternDigits, strings: s),
+                    isNext: prayerOrder[i] == next,
+                    adjustment: app.settings.adjustmentFor(prayerOrder[i]),
+                    strings: s,
+                    eastern: app.easternDigits,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          WateeraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(s.method, style: Brand.body(size: 12.5, color: Brand.textMuted)),
+                const SizedBox(height: 4),
+                Text(app.settings.method.label(s),
+                    style: Brand.body(size: 15, weight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(app.settings.method.angles(s), style: Brand.body(size: 12.5, color: Brand.textMuted)),
+                const Hairline(),
+                Text(
+                  s.methodNote,
+                  style: Brand.body(size: 12.5, color: Brand.textMuted, height: 1.7),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          WateeraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(s.qibla, style: Brand.body(size: 12.5, color: Brand.textMuted)),
+                const SizedBox(height: 4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      '${toDigits(PrayerEngine.qiblaDegrees(plan.city).toStringAsFixed(1), eastern: app.easternDigits)}°',
+                      style: Brand.numbers(size: 22, weight: FontWeight.w700),
+                    ),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(s.qiblaHint,
+                          style: Brand.body(size: 12, color: Brand.textMuted)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          WateeraCard(
+            onTap: () async {
+              final Map<String, int>? next = await showAdjustmentsSheet(
+                context,
+                current: app.settings.adjustments,
+              );
+              if (next == null || !context.mounted) return;
+              await context
+                  .read<AppState>()
+                  .patchSettings((AppSettings current) => current.copyWith(adjustments: next));
+            },
+            child: Row(
+              children: <Widget>[
+                const Icon(Icons.tune, size: 20, color: Brand.accent),
+                const SizedBox(width: 12),
+                Expanded(child: Text(s.adjustments, style: Brand.body(size: 15))),
+                const Icon(Icons.chevron_left, size: 20, color: Brand.textMuted),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({
+    super.key,
+    required this.prayer,
+    required this.time,
+    required this.isNext,
+    required this.adjustment,
+    required this.strings,
+    required this.eastern,
+  });
+
+  final PrayerKey prayer;
+  final String time;
+  final bool isNext;
+  final int adjustment;
+  final AppStrings strings;
+  final bool eastern;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 2),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isNext ? Brand.accentSoft : (prayer.isPrayer ? Brand.surfaceSoft : Colors.transparent),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              prayer.label(strings),
+              style: Brand.body(
+                size: 15.5,
+                weight: isNext ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+          if (adjustment != 0) ...<Widget>[
+            Text(
+              toDigits(adjustment > 0 ? '+$adjustment' : '$adjustment', eastern: eastern),
+              style: Brand.body(size: 11.5, color: Brand.textMuted),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            time,
+            style: Brand.numbers(
+              size: 15,
+              weight: isNext ? FontWeight.w700 : FontWeight.w500,
+              color: isNext ? Brand.accent : Brand.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
